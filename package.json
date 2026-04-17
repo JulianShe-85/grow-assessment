@@ -1,0 +1,8 @@
+{
+  "name": "grow-assessment",
+  "version": "1.0.0",
+  "description": "幼儿成长评估系统",
+  "scripts": {
+    "start": "npx serve ."
+  }
+}

@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FF6B35">
+<title>幼芽 · 成长评估</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--pri:#FF6B35;--pri2:#FF4757;--sec:#FFD23F;--acc:#4ECDC4;--pur:#9B5DE5;--grn:#2ECC71;--suc:#45B7D1;--bg:#FFF8F0;--card:#fff;--txt:#1a1a2e;--lt:#8899AA;--bdr:#EEEEF0;--shd:0 2px 16px rgba(0,0,0,.07);--r:18px;--rs:12px;--tab-h:68px;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#111;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;color:var(--txt)}
+.app{width:100%;max-width:414px;height:100vh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.4)}
+.sbar{height:44px;position:absolute;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:12px;font-weight:600;pointer-events:none}
+.sbar.lgt{color:#fff}.sbar.drk{color:var(--txt)}
+.sbt{font-size:15px;font-weight:700}
+.screens{flex:1;overflow:hidden;position:relative}
+.scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;display:none;padding-bottom:calc(var(--tab-h) + var(--safe) + 16px)}
+.scr.active{display:block}
+.scr.si{animation:si .26s cubic-bezier(.25,.46,.45,.94) forwards}
+.scr.so{animation:so .26s cubic-bezier(.25,.46,.45,.94) forwards}
+@keyframes si{from{transform:translateX(100%);opacity:.7}to{transform:none;opacity:1}}
+@keyframes so{from{transform:none;opacity:1}to{transform:translateX(-28%);opacity:0}}
+@keyframes fu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hdr{position:sticky;top:0;z-index:40;padding:54px 18px 14px;background:linear-gradient(160deg,var(--pri),var(--pri2));color:#fff}
+.hdr.wh{background:#fff;color:var(--txt);border-bottom:1px solid var(--bdr);padding-top:54px}
+.hdr-row{display:flex;align-items:center;justify-content:space-between}
+.hdr-title{font-size:17px;font-weight:700;text-align:center;flex:1;color:var(--txt)}
+.back-btn{width:36px;height:36px;border-radius:50%;background:var(--bg);border:none;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;color:var(--pri);font-weight:700;flex-shrink:0}
+.hi-name{font-size:22px;font-weight:800;margin:4px 0 2px}
+.hi-sub{font-size:12px;opacity:.75}
+.hi-greet{font-size:13px;opacity:.8;margin-bottom:2px}
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:calc(var(--tab-h) + var(--safe));background:#fff;border-top:1px solid var(--bdr);display:flex;z-index:50;padding-bottom:var(--safe);box-shadow:0 -4px 20px rgba(0,0,0,.07)}
+.ti{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:8px 0;position:relative}
+.ti-ico{font-size:22px;transition:transform .2s;line-height:1}
+.ti-lbl{font-size:10px;font-weight:600;color:var(--lt);transition:color .15s}
+.ti.active .ti-lbl{color:var(--pri)}
+.ti.active .ti-ico{transform:scale(1.12)}
+.ti-dot{width:6px;height:6px;background:var(--pri2);border-radius:50%;position:absolute;top:8px;right:calc(50% - 14px)}
+.pad{padding:16px}
+.card{background:#fff;border-radius:var(--r);padding:18px;box-shadow:var(--shd);margin-bottom:14px}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-hd h3{font-size:16px;font-weight:700}
+.sec-hd a{font-size:13px;color:var(--pri);font-weight:600;cursor:pointer}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat-c{background:#fff;border-radius:var(--rs);padding:14px 10px;text-align:center;box-shadow:var(--shd)}
+.sv{font-size:26px;font-weight:800;line-height:1}
+.sl{font-size:11px;color:var(--lt);margin-top:4px}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.qi{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:10px 4px;background:#fff;border-radius:var(--rs);box-shadow:var(--shd);transition:transform .15s}
+.qi:active{transform:scale(.93)}
+.qi-ico{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.qi-lbl{font-size:10px;font-weight:700;text-align:center;line-height:1.3;color:var(--txt)}
+.child-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;margin-bottom:14px}
+.child-row::-webkit-scrollbar{display:none}
+.cm{flex-shrink:0;width:80px;text-align:center;cursor:pointer;transition:transform .15s}
+.cm:active{transform:scale(.94)}
+.cm-ava{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;margin:0 auto 6px;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.cm-name{font-size:11px;font-weight:700;margin-bottom:2px}
+.cm-tag{font-size:10px;color:var(--lt)}
+.rec-card{background:#fff;border-radius:var(--rs);padding:14px;border-left:4px solid var(--pri);margin-bottom:10px;box-shadow:0 2px 10px rgba(0,0,0,.05);cursor:pointer;transition:transform .15s}
+.rec-card:active{transform:scale(.98)}
+.rc-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.rc-name{font-size:14px;font-weight:700}
+.rc-time{font-size:11px;color:var(--lt)}
+.rc-body{font-size:13px;color:#555;line-height:1.6;margin-bottom:8px}
+.rc-tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.t-or{background:#FFF0EB;color:var(--pri)}.t-gr{background:#E8F8F0;color:#16A34A}.t-bl{background:#E8F4FD;color:var(--suc)}.t-pu{background:#F3EEFF;color:var(--pur)}.t-ye{background:#FFFBE6;color:#A16207}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:13px 20px;border-radius:var(--rs);font-size:15px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:all .15s;-webkit-user-select:none}
+.btn:active{transform:scale(.97)}
+.btn-p{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;box-shadow:0 4px 16px rgba(255,107,53,.35)}
+.btn-s{background:var(--bg);color:var(--txt);border:1.5px solid var(--bdr)}
+.btn-g{background:linear-gradient(135deg,#2ECC71,#27AE60);color:#fff}
+.btn-full{width:100%;margin-top:10px}
+.form-grp{margin-bottom:16px}
+.form-lbl{font-size:13px;font-weight:700;margin-bottom:7px;display:block}
+.fi,.fs,.ft{width:100%;padding:13px 14px;border:1.5px solid var(--bdr);border-radius:var(--rs);font-size:15px;font-family:inherit;color:var(--txt);background:#fff;outline:none;transition:border-color .2s;-webkit-appearance:none}
+.fi:focus,.fs:focus,.ft:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(255,107,53,.1)}
+.ft{min-height:90px;resize:none}
+.sheet-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:flex-end;justify-content:center}
+.sheet-ov.open{display:flex;animation:fo .2s}
+@keyframes fo{from{opacity:0}to{opacity:1}}
+.sheet{background:#fff;width:100%;max-width:414px;border-radius:22px 22px 0 0;padding:0 0 calc(20px + var(--safe));max-height:92vh;overflow-y:auto;animation:su .28s cubic-bezier(.25,.46,.45,.94)}
+@keyframes su{from{transform:translateY(100%)}to{transform:none}}
+.sh-handle{width:40px;height:4px;background:#E0E0E0;border-radius:2px;margin:12px auto 16px}
+.sh-title{font-size:18px;font-weight:800;padding:0 20px 16px;border-bottom:1px solid var(--bdr)}
+.sh-body{padding:16px 20px}
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-80px);background:#1a1a2e;color:#fff;padding:10px 22px;border-radius:24px;font-size:14px;font-weight:600;z-index:999;white-space:nowrap;transition:transform .3s;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.prog-item{margin-bottom:12px}
+.prog-hd{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.prog-lbl{font-weight:700}.prog-val{color:var(--lt);font-size:12px}
+.prog-bar{height:7px;background:#F0F0F3;border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;transition:width 1.1s ease}
+.intel-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.intel-c{background:var(--bg);border-radius:var(--rs);padding:14px;border:2px solid transparent;cursor:pointer;transition:all .2s}
+.intel-c.sel{border-color:var(--pri);background:#FFF0EB}
+.ic-icon{font-size:24px;margin-bottom:4px}
+.ic-name{font-size:13px;font-weight:700;margin-bottom:7px}
+.ic-stars{display:flex;gap:3px}
+.ic-star{font-size:18px;opacity:.2;cursor:pointer;transition:opacity .1s;line-height:1;-webkit-user-select:none}
+.ic-star.on{opacity:1}
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.type-c{border-radius:var(--rs);padding:16px 12px;cursor:pointer;border:2px solid transparent;transition:all .2s;text-align:center}
+.type-c:active{transform:scale(.96)}
+.tc-icon{font-size:28px;margin-bottom:6px}
+.tc-name{font-size:14px;font-weight:800;margin-bottom:4px}
+.tc-desc{font-size:11px;color:var(--lt);line-height:1.5}
+.type-c.sel{border-color:var(--pri);box-shadow:0 4px 16px rgba(255,107,53,.2)}
+.att-meter{background:linear-gradient(135deg,#667eea,#764ba2);border-radius:var(--r);padding:20px;color:#fff;margin-bottom:14px;position:relative;overflow:hidden}
+.att-score{font-size:56px;font-weight:900;line-height:1}
+.att-grade{display:inline-block;background:rgba(255,255,255,.2);padding:4px 14px;border-radius:20px;font-size:13px;font-weight:700;margin-top:10px}
+.rpt-hdr{background:linear-gradient(160deg,var(--pri),var(--pur));border-radius:var(--r);padding:20px;color:#fff;display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.rpt-ava{width:68px;height:68px;border-radius:50%;flex-shrink:0;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;border:3px solid rgba(255,255,255,.4)}
+.tl{padding-left:20px;position:relative}
+.tl::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--bdr)}
+.tli{position:relative;margin-bottom:16px}
+.tl-dot{position:absolute;left:-17px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--pri);border:2px solid #fff;box-shadow:0 0 0 2px var(--pri)}
+.tl-dot.gr{background:var(--grn);box-shadow:0 0 0 2px var(--grn)}
+.tl-dot.pu{background:var(--pur);box-shadow:0 0 0 2px var(--pur)}
+.tl-t{font-size:11px;color:var(--lt);margin-bottom:4px}
+.tl-body{background:var(--bg);border-radius:var(--rs);padding:10px 12px;font-size:13px;line-height:1.6}
+.notice{background:#FFFBE6;border-radius:var(--rs);padding:12px 14px;border-left:4px solid var(--sec);font-size:13px;line-height:1.6;color:#6B4F00;margin-bottom:12px;display:flex;gap:8px}
+.guide-step{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px;padding:14px;background:#fff;border-radius:var(--rs);box-shadow:var(--shd)}
+.gs-num{width:32px;height:32px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.gs-title{font-size:14px;font-weight:700;margin-bottom:4px}
+.gs-desc{font-size:13px;color:var(--lt);line-height:1.6}
+.chip{background:var(--bg);border:1px solid var(--bdr);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;display:inline-block;-webkit-user-select:none;transition:all .15s}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.h-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.h-scroll::-webkit-scrollbar{display:none}
+.divider{height:1px;background:var(--bdr);margin:14px 0}
+.empty{text-align:center;padding:40px 20px;color:var(--lt)}
+.empty .ei{font-size:52px;margin-bottom:12px}
+.empty .et{font-size:16px;font-weight:700;color:var(--txt);margin-bottom:6px}
+.empty .es{font-size:13px;line-height:1.6}
+input[type=range]{width:100%;accent-color:var(--pri);height:32px}
+.cc{background:#fff;border-radius:var(--r);padding:16px;box-shadow:var(--shd);cursor:pointer;transition:transform .15s;text-align:center;border:1.5px solid var(--bdr)}
+.cc:active{transform:scale(.96)}
+.cc-ava{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;margin:0 auto 8px}
+.cc-name{font-size:14px;font-weight:700;margin-bottom:4px}
+.cc-sub{font-size:11px;color:var(--lt);margin-bottom:8px}
+.cc-tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.s-btn{font-size:22px;opacity:.25;cursor:pointer;-webkit-user-select:none;transition:opacity .1s;line-height:1;display:inline-block}
+.s-btn.on{opacity:1}
+.dim-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--bdr)}
+.dim-row:last-child{border-bottom:none}
+.dim-label{font-size:13px;font-weight:600}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<div class="sbar lgt" id="sbar"><span class="sbt" id="stime">9:41</span><span>📶 🔋</span></div>
+<div class="screens" id="screens">
+
+<!-- ===== SCREEN HOME ===== -->
+<div class="scr active" id="s-home">
+<div class="hdr">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+    <div>
+      <div class="hi-greet">早上好，李老师 👋</div>
+      <div class="hi-name">幼芽成长评估</div>
+      <div class="hi-sub">红黄蓝 · 中二班 · 28名幼儿</div>
+    </div>
+    <div onclick="openSheet('sh-profile')" style="width:44px;height:44px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer">👤</div>
+  </div>
+  <div onclick="switchMain('children')" style="background:rgba(255,255,255,.2);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:8px;cursor:pointer">
+    <span style="font-size:15px">🔍</span><span style="font-size:14px;opacity:.8">搜索幼儿姓名...</span>
+  </div>
+</div>
+<div class="pad" style="padding-top:12px">
+  <div class="stats-row">
+    <div class="stat-c"><div class="sv" style="color:var(--pri)">28</div><div class="sl">班级人数</div></div>
+    <div class="stat-c"><div class="sv" style="color:var(--grn)" id="h-rec-cnt">0</div><div class="sl">今日记录</div></div>
+    <div class="stat-c"><div class="sv" style="color:var(--pur)">4</div><div class="sl">需关注</div></div>
+  </div>
+  <div class="sec-hd"><h3>快捷入口</h3></div>
+  <div class="quick-grid">
+    <div class="qi" onclick="navTo('s-observe')"><div class="qi-ico" style="background:#FFF0EB">📝</div><div class="qi-lbl">课堂观察</div></div>
+    <div class="qi" onclick="navTo('s-activity')"><div class="qi-ico" style="background:#E8F8F0">🎨</div><div class="qi-lbl">活动记录</div></div>
+    <div class="qi" onclick="navTo('s-social')"><div class="qi-ico" style="background:#E8F4FD">🤝</div><div class="qi-lbl">交往观察</div></div>
+    <div class="qi" onclick="navTo('s-intel')"><div class="qi-ico" style="background:#F3EEFF">🧠</div><div class="qi-lbl">多元智能</div></div>
+    <div class="qi" onclick="navTo('s-attention')"><div class="qi-ico" style="background:#E6F9FF">🎯</div><div class="qi-lbl">注意力</div></div>
+    <div class="qi" onclick="navTo('s-personality')"><div class="qi-ico" style="background:#FFF8E6">🌈</div><div class="qi-lbl">性格类型</div></div>
+    <div class="qi" onclick="switchMain('report')"><div class="qi-ico" style="background:#F0FFF4">📋</div><div class="qi-lbl">成长报告</div></div>
+    <div class="qi" onclick="switchMain('guide')"><div class="qi-ico" style="background:#F5F0FF">📖</div><div class="qi-lbl">使用指南</div></div>
+  </div>
+  <div class="sec-hd"><h3>今日重点观察</h3><a onclick="switchMain('children')">全部 →</a></div>
+  <div class="child-row" id="h-focus-row"></div>
+  <div class="sec-hd"><h3>最近记录</h3><a onclick="switchMain('records')">更多 →</a></div>
+  <div id="h-recent"></div>
+  <div class="notice"><span>💡</span><div><strong>本周提醒：</strong>请在周五前完成本月多元智能评分更新，本月剩余3天。</div></div>
+</div>
+</div>
+
+<!-- ===== SCREEN CHILDREN ===== -->
+<div class="scr" id="s-children">
+<div class="hdr">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+    <div class="hi-name" style="font-size:20px">👧 幼儿档案</div>
+    <button onclick="openSheet('sh-add-child')" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:var(--rs);padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">+ 新增</button>
+  </div>
+  <div style="background:rgba(255,255,255,.2);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:8px">
+    <span>🔍</span>
+    <input id="child-search" type="text" placeholder="搜索姓名..." oninput="filterChildren(this.value)" style="background:transparent;border:none;outline:none;font-size:14px;color:#fff;width:100%;font-family:inherit">
+  </div>
+</div>
+<div class="pad" style="padding-top:10px">
+  <div class="chip-row">
+    <span class="chip on" onclick="filterByDisc('all',this)">全部 28</span>
+    <span class="chip" onclick="filterByDisc('D',this)">🦁 D型</span>
+    <span class="chip" onclick="filterByDisc('I',this)">🐬 I型</span>
+    <span class="chip" onclick="filterByDisc('S',this)">🐢 S型</span>
+    <span class="chip" onclick="filterByDisc('C',this)">🦉 C型</span>
+  </div>
+  <div id="children-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>
+</div>
+</div>
+
+<!-- ===== SCREEN CHILD DETAIL ===== -->
+<div class="scr" id="s-detail">
+<div class="hdr wh">
+  <div class="hdr-row"><button class="back-btn" onclick="goBack()">←</button><div class="hdr-title" id="detail-title">幼儿档案</div><div style="width:36px"></div></div>
+</div>
+<div class="pad" id="detail-body"></div>
+</div>
+
+<!-- ===== SCREEN OBSERVE ===== -->
+<div class="scr" id="s-observe">
+<div class="hdr">
+  <div class="hdr-row" style="margin-bottom:0">
+    <button class="back-btn" onclick="goBack()" style="background:rgba(255,255,255,.2);color:#fff">←</button>
+    <div style="font-size:17px;font-weight:800;flex:1;text-align:center">📝 课堂观察</div>
+    <div style="width:36px"></div>
+  </div>
+</div>
+<div class="pad">
+  <div class="card">
+    <div class="form-grp"><label class="form-lbl">选择幼儿 *</label><select class="fs" id="obs-child"></select></div>
+    <div class="form-grp"><label class="form-lbl">活动类型</label>
+      <select class="fs" id="obs-type">
+        <option>集体教学活动</option><option>小组活动</option>
+        <option>区域自由游戏</option><option>户外活动</option><option>午餐/生活环节</option>
+      </select>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-hd"><h3>🌟 六维评分</h3></div>
+    <div id="obs-dims"></div>
+  </div>
+  <div class="card">
+    <div class="form-grp"><label class="form-lbl">观察描述</label><textarea class="ft" id="obs-desc" placeholder="记录幼儿的具体行为表现..." rows="4"></textarea></div>
+    <div class="form-grp"><label class="form-lbl">教育建议（可选）</label><textarea class="ft" id="obs-suggest" placeholder="基于本次观察的教育跟进建议..." rows="3"></textarea></div>
+  </div>
+  <button class="btn btn-p btn-full" onclick="saveObserve()">✅ 保存观察记录</button>
+  <div style="height:20px"></div>
+</div>
+</div>
+
+<!-- ===== SCREEN ACTIVITY ===== -->
+<div class="scr" id="s-activity">
+<div class="hdr">
+  <div class="hdr-row" style="margin-bottom:10px">
+    <button class="back-btn" onclick="goBack()" style="background:rgba(255,255,255,.2);color:#fff">←</button>
+    <div style="font-size:17px;font-weight:800;flex:1;text-align:center">🎨 活动记录</div>
+    <div style="width:36px"></div>
+  </div>
+  <div class="h-scroll">
+    <span class="chip on" style="background:rgba(255,255,255,.9);color:var(--pri);border:none" onclick="switchActType('art',this)">🎨 美工</span>
+    <span class="chip" style="background:rgba(255,255,255,.2);color:#fff;border:none" onclick="switchActType('music',this)">🎵 音乐</span>
+    <span class="chip" style="background:rgba(255,255,255,.2);color:#fff;border:none" onclick="switchActType('sport',this)">⚽ 体育</span>
+    <span class="chip" style="background:rgba(255,255,255,.2);color:#fff;border:none" onclick="switchActType('corner',this)">🏠 区角</span>
+    <span class="chip" style="background:rgba(255,255,255,.2);color:#fff;border:none" onclick="switchActType('read',this)">📚 阅读</span>
+    <span class="chip" style="background:rgba(255,255,255,.2);color:#fff;border:none" onclick="switchActType('science',this)">🔬 科学</span>
+  </div>
+</div>
+<div class="pad">
+  <div id="act-list"></div>
+  <button class="btn btn-p btn-full" onclick="openSheet('sh-add-act')">+ 新增活动记录</button>
+  <div style="height:20px"></div>
+</div>
+</div>
+
+<!-- ===== SCREEN SOCIAL ===== -->
+<div class="scr" id="s-social">
+<div class="hdr">
+  <div class="hdr-row">
+    <button class="back-btn" onclick="goBack()" style="background:rgba(255,255,255,.2);color:#fff">←</button>
+    <div style="font-size:17px;font-weight:800;flex:1;text-align:center">🤝 交往观察</div>
+    <div style="width:36px"></div>
+  </div>
+</div>
+<div class="pad">
+  <div class="notice"><span>📌</span><div>记录幼儿与同伴的互动模式，识别社交角色和交往网络。</div></div>
+  <div class="card">
+    <div class="sec-hd"><h3>社交角色记录</h3></div>
+    <div class="form-grp"><label class="form-lbl">观察幼儿</label><select class="fs" id="soc-child"></select></div>
+    <div class="form-grp"><label class="form-lbl">社交角色</label>
+      <div class="type-grid">
+        <div class="type-c" style="background:#FFF0EB" onclick="selSocRole(this,'leader')"><div class="tc-icon">👑</div><div class="tc-name">领导者</div><div class="tc-desc">发起活动，组织他人</div></div>
+        <div class="type-c" style="background:#E8F4FD" onclick="selSocRole(this,'follower')"><div class="tc-icon">🤗</div><div class="tc-name">跟随者</div><div class="tc-desc">响应邀请，配合他人</div></div>
+        <div class="type-c" style="background:#E8F8F0" onclick="selSocRole(this,'mediator')"><div class="tc-icon">☮️</div><div class="tc-name">调解者</div><div class="tc-desc">化解冲突，同理心强</div></div>
+        <div class="type-c" style="background:#F3EEFF" onclick="selSocRole(this,'observer')"><div class="tc-icon">🔭</div><div class="tc-name">观察者</div><div class="tc-desc">旁观思考，少参与</div></div>
+      </div>
+    </div>
+    <div class="form-grp"><label class="form-lbl">互动对象（逗号分隔）</label><input class="fi" id="soc-partners" placeholder="小红,小刚..."></div>
+    <div class="form-grp">
+      <label class="form-lbl">互动质量：<span id="soc-q-val">3</span>/5</label>
+      <input type="range" min="1" max="5" value="3" oninput="document.getElementById('soc-q-val').textContent=this.value" id="soc-quality">
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--lt);margin-top:2px"><span>需支持</span><span>一般</span><span>良好</span><span>积极</span><span>优秀</span></div>
+    </div>
+    <div class="form-grp"><label class="form-lbl">情境描述</label><textarea class="ft" id="soc-desc" placeholder="描述交往发生的情境和具体行为..." rows="3"></textarea></div>
+    <button class="btn btn-p btn-full" onclick="saveSocial()">保存交往记录</button>
+  </div>
+  <div class="card">
+    <div class="sec-hd"><h3>📊 班级交往热图</h3></div>
+    <div id="soc-matrix"></div>
+  </div>
+</div>
+</div>
+
+<!-- ===== SCREEN INTELLIGENCE ===== -->
+<div class="scr" id="s-intel">
+<div class="hdr">
+  <div class="hdr-row">
+    <button class="back-btn" onclick="goBack()" style="background:rgba(255,255,255,.2);color:#fff">←</button>
+    <div style="font-size:17px;font-weight:800;flex:1;text-align:center">🧠 多元智能评估</div>
+    <div style="width:36px"></div>
+  </div>
+</div>
+<div class="pad">
+  <div class="form-grp"><label class="form-lbl">选择评估幼儿</label><select class="fs" id="intel-child" onchange="loadIntel()"></select></div>
+  <div class="notice"><span>📅</span><div>基于过去4周观察记录评分，建议每月更新一次。</div></div>
+  <div class="card" style="text-align:center;padding:14px">
+    <canvas id="radar-chart" width="280" height="260" style="max-width:100%"></canvas>
+  </div>
+  <div class="intel-grid" id="intel-grid"></div>
+  <button class="btn btn-p btn-full" onclick="saveIntel()">💾 保存智能评估</button>
+  <div style="height:20px"></div>
+</div>
+</div>
+
+<!-- ===== SCREEN ATTENTION ===== -->
+<div class="scr" id="s-attention">
+<div class="hdr">
+  <div class="hdr-row">
+    <button class="back-btn" onclick="goBack()" style="background:rgba(255,255,255,.2);color:#fff">←</button>
+    <div style="font-size:17px;font-weight:800;flex:1;text-align:center">🎯 注意力评估</div>
+    <div style="width:36px"></div>
+  </div>
+</div>
+<div class="pad">
+  <div class="form-grp"><label class="form-lbl">选择评估幼儿</label><select class="fs" id="att-child" onchange="loadAtt()"></select></div>
+  <div class="att-meter">
+    <div style="font-size:12px;opacity:.8;margin-bottom:4px">综合注意力指数</div>
+    <div class="att-score" id="att-score">--</div>
+    <div style="font-size:12px;opacity:.75;margin:4px 0 2px">基于10项行为维度</div>
+    <div class="att-grade" id="att-grade">待评估</div>
+  </div>
+  <div class="card">
+    <div class="sec-hd"><h3>行为量表（1~5分）</h3></div>
+    <div id="att-items"></div>
+  </div>
+  <div class="card">
+    <div class="sec-hd"><h3>📏 年龄对照</h3></div>
+    <div id="att-age"></div>
+  </div>
+  <button class="btn btn-p btn-full" onclick="saveAtt()">💾 保存评估结果</button>
+  <div style="height:20px"></div>
+</div>
+</div>
+
+<!-- ===== SCREEN PERSONALITY ===== -->
+<div class="scr" id="s-personality">
+<div class="hdr">
+  <div class="hdr-row">
+    <button class="back-btn" onclick="goBack()" style="background:rgba(255,255,255,.2);color:#fff">←</button>
+    <div style="font-size:17px;font-weight:800;flex:1;text-align:center">🌈 性格类型</div>
+    <div style="width:36px"></div>
+  </div>
+</div>
+<div class="pad">
+  <div class="form-grp"><label class="form-lbl">选择评估幼儿</label><select class="fs" id="per-child" onchange="loadPer()"></select></div>
+  <div class="notice"><span>🔍</span><div>基于4周以上持续行为观察，勾选符合特征，系统自动生成性格类型。</div></div>
+  <div id="per-disc-cards"></div>
+  <div id="per-result" style="display:none"></div>
+  <button class="btn btn-p btn-full" onclick="analyzePer()">🔍 分析性格类型</button>
+  <button class="btn btn-s btn-full" style="margin-top:8px" onclick="savePer()">💾 保存评估</button>
+  <div style="height:20px"></div>
+</div>
+</div>
+
+<!-- ===== SCREEN RECORDS ===== -->
+<div class="scr" id="s-records">
+<div class="hdr">
+  <div style="font-size:20px;font-weight:800;margin-bottom:10px">📂 观察记录库</div>
+  <div class="h-scroll">
+    <span class="chip on" style="background:rgba(255,255,255,.9);color:var(--pri);border:none" onclick="filterRecs('all',this)">全部</span>
+    <span class="chip" style="background:rgba(255,255,255,.2);color:#fff;border:none" onclick="filterRecs('observe',this)">课堂</span>
+    <span class="chip" style="background:rgba(255,255,255,.2);color:#fff;border:none" onclick="filterRecs('activity',this)">活动</span>
+    <span class="chip" style="background:rgba(255,255,255,.2);color:#fff;border:none" onclick="filterRecs('social',this)">交往</span>
+  </div>
+</div>
+<div class="pad"><div id="all-recs"></div></div>
+</div>
+
+<!-- ===== SCREEN REPORT ===== -->
+<div class="scr" id="s-report">
+<div class="hdr">
+  <div style="font-size:20px;font-weight:800;margin-bottom:10px">📋 成长报告</div>
+</div>
+<div class="pad">
+  <div class="form-grp"><label class="form-lbl">选择幼儿</label><select class="fs" id="rpt-child" onchange="loadReport()"></select></div>
+  <div id="rpt-content"><div class="empty"><div class="ei">📋</div><div class="et">选择幼儿生成报告</div><div class="es">系统将汇总所有评估数据<br>生成个性化成长档案</div></div></div>
+  <div style="height:20px"></div>
+</div>
+</div>
+
+<!-- ===== SCREEN GUIDE ===== -->
+<div class="scr" id="s-guide">
+<div class="hdr">
+  <div style="font-size:20px;font-weight:800">📖 使用指南</div>
+</div>
+<div class="pad">
+  <div class="notice"><span>🌱</span><div>本系统基于加德纳多元智能理论和DISC性格模型，为幼儿提供全方位发展评估。</div></div>
+  <div class="sec-hd"><h3>操作流程</h3></div>
+  <div id="guide-steps"></div>
+  <div class="sec-hd" style="margin-top:4px"><h3>时间节奏</h3></div>
+  <div class="card" id="guide-schedule"></div>
+  <div class="sec-hd" style="margin-top:4px"><h3>评估规范</h3></div>
+  <div id="guide-rules"></div>
+  <div style="height:20px"></div>
+</div>
+</div>
+
+</div><!-- /screens -->
+
+<!-- TABBAR -->
+<div class="tabbar">
+  <div class="ti active" id="ti-home" onclick="switchMain('home',this)"><div class="ti-ico">🏠</div><div class="ti-lbl">首页</div></div>
+  <div class="ti" id="ti-children" onclick="switchMain('children',this)"><div class="ti-ico">👧</div><div class="ti-lbl">幼儿</div></div>
+  <div class="ti" id="ti-records" onclick="switchMain('records',this)"><div class="ti-ico">📝</div><div class="ti-lbl">记录</div><div class="ti-dot"></div></div>
+  <div class="ti" id="ti-report" onclick="switchMain('report',this)"><div class="ti-ico">📋</div><div class="ti-lbl">报告</div></div>
+  <div class="ti" id="ti-guide" onclick="switchMain('guide',this)"><div class="ti-ico">📖</div><div class="ti-lbl">指南</div></div>
+</div>
+</div><!-- /app -->
+
+<!-- SHEET: PROFILE -->
+<div class="sheet-ov" id="sh-profile" onclick="closeSheet('sh-profile')">
+<div class="sheet" onclick="event.stopPropagation()">
+  <div class="sh-handle"></div>
+  <div class="sh-title">个人中心</div>
+  <div class="sh-body">
+    <div style="text-align:center;padding:14px 0 20px">
+      <div style="width:72px;height:72px;background:linear-gradient(135deg,var(--pri),var(--pur));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 12px">👩‍🏫</div>
+      <div style="font-size:18px;font-weight:800">李美玲 老师</div>
+      <div style="font-size:13px;color:var(--lt);margin-top:4px">中二班主班教师 · 红黄蓝长沙园区</div>
+    </div>
+    <div class="divider" style="margin-top:0"></div>
+    <div>
+      <div style="padding:14px 0;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;font-size:14px;cursor:pointer"><span>🎓 教师培训模块</span><span style="color:var(--lt)">→</span></div>
+      <div style="padding:14px 0;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;font-size:14px;cursor:pointer"><span>📊 我的数据统计</span><span style="color:var(--lt)">→</span></div>
+      <div style="padding:14px 0;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;font-size:14px;cursor:pointer"><span>⚙️ 系统设置</span><span style="color:var(--lt)">→</span></div>
+      <div style="padding:14px 0;display:flex;justify-content:space-between;font-size:14px;cursor:pointer;color:var(--pri2)"><span>🚪 退出登录</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- SHEET: ADD CHILD -->
+<div class="sheet-ov" id="sh-add-child" onclick="closeSheet('sh-add-child')">
+<div class="sheet" onclick="event.stopPropagation()">
+  <div class="sh-handle"></div>
+  <div class="sh-title">新增幼儿档案</div>
+  <div class="sh-body">
+    <div class="form-grp"><label class="form-lbl">姓名 *</label><input class="fi" id="nc-name" placeholder="请输入幼儿姓名"></div>
+    <div class="two-col">
+      <div class="form-grp"><label class="form-lbl">性别</label><select class="fs" id="nc-gender"><option>女</option><option>男</option></select></div>
+      <div class="form-grp"><label class="form-lbl">班级</label><select class="fs" id="nc-class"><option>中二班</option><option>中一班</option><option>大班</option><option>小班</option></select></div>
+    </div>
+    <div class="form-grp"><label class="form-lbl">出生日期</label><input class="fi" type="date" id="nc-birth"></div>
+    <div class="form-grp"><label class="form-lbl">家长联系方式</label><input class="fi" id="nc-phone" placeholder="家长手机号" type="tel"></div>
+    <button class="btn btn-p btn-full" onclick="addChild()">确认添加</button>
+    <button class="btn btn-s btn-full" style="margin-top:8px" onclick="closeSheet('sh-add-child')">取消</button>
+  </div>
+</div>
+</div>
+
+<!-- SHEET: ADD ACTIVITY -->
+<div class="sheet-ov" id="sh-add-act" onclick="closeSheet('sh-add-act')">
+<div class="sheet" onclick="event.stopPropagation()">
+  <div class="sh-handle"></div>
+  <div class="sh-title">新增活动记录</div>
+  <div class="sh-body">
+    <div class="form-grp"><label class="form-lbl">幼儿</label><select class="fs" id="act-child"></select></div>
+    <div class="form-grp"><label class="form-lbl">活动主题</label><input class="fi" id="act-theme" placeholder="如：画春天的花、积木搭桥..."></div>
+    <div class="two-col">
+      <div class="form-grp"><label class="form-lbl">时长（分钟）</label><input class="fi" type="number" id="act-dur" placeholder="20" min="1"></div>
+      <div class="form-grp"><label class="form-lbl">参与度</label>
+        <div style="display:flex;gap:6px;padding-top:6px" id="act-stars">
+          <span class="s-btn" onclick="setActStar(1)">⭐</span><span class="s-btn" onclick="setActStar(2)">⭐</span><span class="s-btn" onclick="setActStar(3)">⭐</span><span class="s-btn" onclick="setActStar(4)">⭐</span><span class="s-btn" onclick="setActStar(5)">⭐</span>
+        </div>
+      </div>
+    </div>
+    <div class="form-grp"><label class="form-lbl">表现描述</label><textarea class="ft" id="act-desc" placeholder="描述幼儿在活动中的具体表现..." rows="3"></textarea></div>
+    <button class="btn btn-p btn-full" onclick="saveAct()">保存记录</button>
+    <button class="btn btn-s btn-full" style="margin-top:8px" onclick="closeSheet('sh-add-act')">取消</button>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+const COLORS=['#FF6B35','#45B7D1','#2ECC71','#9B5DE5','#FFD23F','#FF6B9B','#4ECDC4','#F39C12','#E74C3C','#3498DB'];
+const DISC_TYPES={D:{icon:'🦁',name:'D型·支配',color:'#FF6B35',bg:'#FFF0EB',traits:['喜欢当"小老师"，指挥他人','游戏必须赢，输了会不高兴','表达直接，不拐弯抹角','勇于尝试新事物','有强烈的目标感']},I:{icon:'🐬',name:'I型·影响',color:'#45B7D1',bg:'#E8F4FD',traits:['话很多，喜欢讲故事','喜欢表演，享受被关注','朋友很多，善于交新朋友','情绪表达丰富，易兴奋','喜欢合作，讨厌被孤立']},S:{icon:'🐢',name:'S型·稳健',color:'#2ECC71',bg:'#E8F8F0',traits:['做事慢但稳，不急躁','配合度高，听老师话','不喜欢突然的变化','需要安全感，容易黏人','温和友善，很少发脾气']},C:{icon:'🦉',name:'C型·谨慎',color:'#9B5DE5',bg:'#F3EEFF',traits:['做事认真，追求完美','观察细致，能发现细节','喜欢按规则办事','谨慎，不轻易尝试新事物','问"为什么"较多']}};
+const INTELS=[{k:'lang',icon:'📖',name:'语言智能',desc:'听说读写'},{k:'logic',icon:'🔢',name:'逻辑数学',desc:'推理计算'},{k:'space',icon:'🎨',name:'空间智能',desc:'视觉想象'},{k:'music',icon:'🎵',name:'音乐智能',desc:'音准节奏'},{k:'body',icon:'⚡',name:'身体动觉',desc:'运动协调'},{k:'inter',icon:'🤝',name:'人际智能',desc:'社交理解'},{k:'intra',icon:'💭',name:'内省智能',desc:'自我认知'},{k:'nature',icon:'🌿',name:'自然观察',desc:'探索自然'}];
+const OBS_DIMS=[{k:'focus',label:'注意力集中'},{k:'engage',label:'参与积极性'},{k:'task',label:'任务完成度'},{k:'interact',label:'互动质量'},{k:'emotion',label:'情绪稳定性'},{k:'rule',label:'规则遵守'}];
+const ATT_ITEMS=['能持续专注超过10分钟','嘈杂环境中仍能保持专注','能按多步骤指令完成任务','做事细致不粗心','遇困难能坚持尝试','安静倾听不打断他人','能跟随视觉指示完成任务','能记住并遵守规则','能自主完成简单任务安排','能抑制冲动先思考后行动'];
+const CHILDREN_DATA=[
+  {id:1,name:'张小明',gender:'男',age:'4岁3月',class:'中二班',color:'#FF6B35',disc:'I',intel:{lang:4,logic:3,space:5,music:4,body:3,inter:4,intra:2,nature:3},att:78,social:'leader'},
+  {id:2,name:'李小红',gender:'女',age:'4岁1月',class:'中二班',color:'#9B5DE5',disc:'S',intel:{lang:4,logic:3,space:3,music:5,body:3,inter:4,intra:3,nature:4},att:82,social:'mediator'},
+  {id:3,name:'王小刚',gender:'男',age:'4岁6月',class:'中二班',color:'#45B7D1',disc:'D',intel:{lang:3,logic:5,space:4,music:2,body:4,inter:3,intra:3,nature:4},att:65,social:'leader'},
+  {id:4,name:'赵小美',gender:'女',age:'3岁11月',class:'中二班',color:'#2ECC71',disc:'C',intel:{lang:5,logic:4,space:3,music:3,body:2,inter:3,intra:4,nature:3},att:85,social:'observer'},
+  {id:5,name:'陈小虎',gender:'男',age:'4岁2月',class:'中二班',color:'#FFD23F',disc:'I',intel:{lang:3,logic:3,space:4,music:4,body:5,inter:4,intra:2,nature:4},att:70,social:'follower'},
+  {id:6,name:'刘小花',gender:'女',age:'4岁4月',class:'中二班',color:'#FF6B9B',disc:'S',intel:{lang:4,logic:3,space:3,music:4,body:3,inter:5,intra:3,nature:3},att:80,social:'mediator'},
+];
+let RECORDS=[ {id:1,type:'observe',child:'张小明',time:'今天 14:30',desc:'集体教学活动中，小明主动举手3次，能完整回答问题。',tags:['注意力良好','参与积极'],scores:{focus:4,engage:5,task:4,interact:4,emotion:4,rule:4}}, {id:2,type:'activity',child:'李小红',time:'今天 10:15',desc:'音乐律动活动，能准确跟随节拍，主动教旁边小朋友动作。',tags:['音乐智能','人际协作'],actType:'music'}, {id:3,type:'social',child:'王小刚',time:'昨天 15:20',desc:'户外活动中主动发起"过家家"游戏，分配角色给5位小朋友。',tags:['领导者','社交主动'],role:'leader'}, {id:4,type:'observe',child:'赵小美',time:'昨天 09:30',desc:'绘本阅读时能复述故事情节并添加自己的想象，词汇量丰富。',tags:['语言智能','专注'],scores:{focus:5,engage:4,task:5,interact:3,emotion:5,rule:5}}, ];
+let currentChild=null, actStar=3, obsScores={}, attScores={}, perChecked={D:[],I:[],S:[],C:[]}, socRole='';
+let radarChart=null, stackHistory=[];
+let currentActType='art', currentRecFilter='all';
+
+// ===== UTILS =====
+function getAge(birth){if(!birth)return'';const d=new Date(birth),n=new Date();let m=(n.getFullYear()-d.getFullYear())*12+(n.getMonth()-d.getMonth());return m>=12?Math.floor(m/12)+'岁'+m%12+'月':m+'月';}
+function initTime(){const now=new Date();document.getElementById('stime').textContent=now.getHours()+':'+(now.getMinutes()+'').padStart(2,'0');}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function openSheet(id){document.getElementById(id).classList.add('open');}
+function closeSheet(id){document.getElementById(id).classList.remove('open');}
+function populateSel(id,data){const s=document.getElementById(id);if(!s)return;s.innerHTML='<option value="">-- 请选择 --</option>'+data.map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('');}
+function getChild(id){return CHILDREN_DATA.find(c=>c.id==id)||CHILDREN_DATA[0];}
+function discInfo(t){return DISC_TYPES[t]||DISC_TYPES.I;}
+function getAttGrade(s){return s>=90?'优秀':s>=70?'良好':s>=50?'一般':'需关注';}
+
+// ===== NAVIGATION =====
+let currentMain='home';
+function switchMain(tab){
+  const map={home:'s-home',children:'s-children',records:'s-records',report:'s-report',guide:'s-guide'};
+  const sid=map[tab];
+  if(!sid)return;
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('active'));
+  document.getElementById(sid).classList.add('active');
+  document.querySelectorAll('.ti').forEach(t=>t.classList.remove('active'));
+  const ti=document.getElementById('ti-'+tab);
+  if(ti)ti.classList.add('active');
+  document.getElementById('sbar').className='sbar '+(tab==='home'?'lgt':'lgt');
+  currentMain=tab;
+  stackHistory=[];
+  if(tab==='records')renderAllRecs();
+  if(tab==='report')refreshRptSel();
+  if(tab==='guide')renderGuide();
+}
+function navTo(sid){
+  stackHistory.push(document.querySelector('.scr.active')?.id||'s-home');
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('active'));
+  const next=document.getElementById(sid);
+  if(next){next.classList.add('active');next.classList.add('si');setTimeout(()=>next.classList.remove('si'),300);}
+  document.getElementById('sbar').className='sbar lgt';
+}
+function goBack(){
+  const prev=stackHistory.pop()||('s-'+currentMain);
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('active'));
+  document.getElementById(prev).classList.add('active');
+}
+function viewChild(id){
+  currentChild=getChild(id);
+  document.getElementById('detail-title').textContent=currentChild.name+' · 详情';
+  renderDetail(currentChild);
+  navTo('s-detail');
+}
+
+// ===== RENDER HOME =====
+function renderHome(){
+  const row=document.getElementById('h-focus-row');
+  if(row){row.innerHTML=CHILDREN_DATA.slice(0,6).map(c=>'<div class="cm" onclick="viewChild('+c.id+')"><div class="cm-ava" style="background:'+c.color+'">'+c.name[1]+'</div><div class="cm-name">'+c.name+'</div><div class="cm-tag">'+discInfo(c.disc).icon+' '+c.disc+'型</div></div>').join('');}
+  const rec=document.getElementById('h-recent');
+  if(rec){rec.innerHTML=RECORDS.slice(0,3).map(r=>recCardHtml(r)).join('');}
+  document.getElementById('h-rec-cnt').textContent=RECORDS.filter(r=>r.time.includes('今天')).length;
+}
+
+// ===== CHILDREN =====
+function renderChildren(list){
+  const g=document.getElementById('children-grid');
+  if(!g)return;
+  g.innerHTML=list.map(c=>{
+    const d=discInfo(c.disc);
+    return '<div class="cc" onclick="viewChild('+c.id+')"><div class="cc-ava" style="background:'+c.color+'">'+c.name[1]+'</div><div class="cc-name">'+c.name+'</div><div class="cc-sub">'+c.age+' · '+c.class+'</div><div class="cc-tags"><span class="tag t-or">'+d.icon+' '+d.name.split('·')[1].trim()+'</span></div></div>';
+  }).join('');
+}
+function filterChildren(q){const f=q?CHILDREN_DATA.filter(c=>c.name.includes(q)):CHILDREN_DATA;renderChildren(f);}
+function filterByDisc(t,el){document.querySelectorAll('.chip-row .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');renderChildren(t==='all'?CHILDREN_DATA:CHILDREN_DATA.filter(c=>c.disc===t));}
+function addChild(){
+  const name=document.getElementById('nc-name').value.trim();
+  if(!name){showToast('请输入幼儿姓名');return;}
+  const nc={id:Date.now(),name,gender:document.getElementById('nc-gender').value,class:document.getElementById('nc-class').value,birth:document.getElementById('nc-birth').value,phone:document.getElementById('nc-phone').value,color:COLORS[CHILDREN_DATA.length%COLORS.length],disc:'I',age:getAge(document.getElementById('nc-birth').value)||'未知',intel:{lang:3,logic:3,space:3,music:3,body:3,inter:3,intra:3,nature:3},att:50,social:'observer'};
+  CHILDREN_DATA.push(nc);
+  closeSheet('sh-add-child');
+  document.getElementById('nc-name').value='';
+  renderChildren(CHILDREN_DATA);
+  populateAllSels();
+  showToast('✅ '+name+' 已添加');
+}
+
+// ===== DETAIL =====
+function renderDetail(c){
+  const d=discInfo(c.disc);
+  const topIntels=Object.entries(c.intel).sort((a,b)=>b[1]-a[1]).slice(0,2).map(e=>INTELS.find(i=>i.k===e[0])?.name||e[0]);
+  const html='<div class="rpt-hdr" style="margin-bottom:16px"><div class="rpt-ava">'+c.name[1]+'</div><div><div style="font-size:20px;font-weight:800;margin-bottom:4px">'+c.name+'</div><div style="opacity:.85;font-size:13px;margin-bottom:8px">'+c.age+' · '+c.class+'</div><div style="display:flex;gap:6px;flex-wrap:wrap"><span style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);padding:3px 10px;border-radius:20px;font-size:11px">'+d.icon+' '+d.name+'</span><span style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);padding:3px 10px;border-radius:20px;font-size:11px">注意力 '+c.att+'分</span></div></div></div>'
+  +'<div class="card"><div class="sec-hd"><h3>🧠 多元智能</h3><a onclick="navToIntel('+c.id+')">评估 →</a></div>'
+  +INTELS.map(i=>'<div class="prog-item"><div class="prog-hd"><span class="prog-lbl">'+i.icon+' '+i.name+'</span><span class="prog-val">'+c.intel[i.k]+'/5</span></div><div class="prog-bar"><div class="prog-fill" style="width:'+(c.intel[i.k]*20)+'%;background:'+['#FF6B35','#45B7D1','#9B5DE5','#FFD23F','#2ECC71','#FF6B9B','#4ECDC4','#F39C12'][INTELS.indexOf(i)%8]+'"></div></div></div>').join('')+'</div>'
+  +'<div class="card"><div class="sec-hd"><h3>🎯 注意力</h3></div><div class="att-meter" style="padding:16px;margin:0"><div style="font-size:11px;opacity:.7">综合指数</div><div style="font-size:40px;font-weight:900">'+c.att+'</div><div class="att-grade">'+getAttGrade(c.att)+'</div></div></div>'
+  +'<div class="card"><div class="sec-hd"><h3>🌈 性格类型</h3></div><div style="display:flex;align-items:center;gap:14px;padding:10px 0"><div style="font-size:48px">'+d.icon+'</div><div><div style="font-size:16px;font-weight:800;margin-bottom:6px">'+d.name+'</div><div style="font-size:13px;color:var(--lt);line-height:1.7">'+d.traits.slice(0,3).join(' · ')+'</div></div></div></div>'
+  +'<div class="card"><div class="sec-hd"><h3>🚀 优势领域</h3></div><div style="font-size:13px;line-height:1.8;color:#555">基于评估数据，<strong>'+c.name+'</strong>在<strong>'+topIntels.join('、')+'</strong>方面表现突出。结合'+d.name+'特质，适合发展<strong>创意表达</strong>、<strong>社交艺术</strong>等方向。</div></div>'
+  +'<button class="btn btn-p btn-full" onclick="viewReport('+c.id+')">📋 查看完整报告</button><div style="height:20px"></div>';
+  document.getElementById('detail-body').innerHTML=html;
+  setTimeout(()=>document.querySelectorAll('#detail-body .prog-fill').forEach(el=>{el.style.width=el.style.width;}),50);
+}
+function navToIntel(id){currentChild=getChild(id);document.getElementById('intel-child').value=id;loadIntel();navTo('s-intel');}
+
+// ===== OBSERVE =====
+function initObsDims(){
+  const wrap=document.getElementById('obs-dims');
+  if(!wrap)return;
+  wrap.innerHTML=OBS_DIMS.map((d,i)=>'<div class="dim-row"><div class="dim-label">'+d.label+'</div><div style="display:flex;gap:5px" id="obs-stars-'+i+'">'+[1,2,3,4,5].map(v=>'<span class="s-btn" onclick="setObsStar('+i+','+v+',this)">⭐</span>').join('')+'</div></div>').join('');
+  OBS_DIMS.forEach((_,i)=>setObsStar(i,3,document.querySelectorAll('#obs-stars-'+i+' .s-btn')[2]));
+}
+function setObsStar(dim,val,el){
+  obsScores[OBS_DIMS[dim].k]=val;
+  const stars=document.querySelectorAll('#obs-stars-'+dim+' .s-btn');
+  stars.forEach((s,i)=>s.classList.toggle('on',i<val));
+}
+function saveObserve(){
+  const childId=document.getElementById('obs-child').value;
+  if(!childId){showToast('请先选择幼儿');return;}
+  const child=getChild(childId);
+  const desc=document.getElementById('obs-desc').value.trim();
+  if(!desc){showToast('请填写观察描述');return;}
+  const rec={id:Date.now(),type:'observe',child:child.name,time:'刚刚',desc,tags:['课堂观察'],scores:{...obsScores}};
+  RECORDS.unshift(rec);
+  document.getElementById('obs-desc').value='';
+  document.getElementById('obs-suggest').value='';
+  showToast('✅ 观察记录已保存');
+  renderHome();
+}
+
+// ===== ACTIVITY =====
+function switchActType(t,el){
+  currentActType=t;
+  const par=el.closest('.h-scroll,.chip-row');
+  if(par)par.querySelectorAll('.chip').forEach(c=>{c.classList.remove('on');c.style.background='rgba(255,255,255,.2)';c.style.color='#fff';c.style.border='none';});
+  el.classList.add('on');el.style.background='rgba(255,255,255,.9)';el.style.color='var(--pri)';el.style.border='none';
+  renderActList();
+}
+function renderActList(){
+  const recs=RECORDS.filter(r=>r.type==='activity'&&(!r.actType||r.actType===currentActType));
+  const el=document.getElementById('act-list');
+  if(!el)return;
+  if(!recs.length){el.innerHTML='<div class="empty"><div class="ei">📋</div><div class="et">暂无记录</div><div class="es">点击下方按钮添加活动记录</div></div>';return;}
+  el.innerHTML=recs.map(r=>recCardHtml(r)).join('');
+}
+function setActStar(v){actStar=v;document.querySelectorAll('#act-stars .s-btn').forEach((s,i)=>s.classList.toggle('on',i<v));}
+function saveAct(){
+  const childId=document.getElementById('act-child').value;
+  if(!childId){showToast('请先选择幼儿');return;}
+  const child=getChild(childId);
+  const theme=document.getElementById('act-theme').value.trim();
+  if(!theme){showToast('请填写活动主题');return;}
+  const rec={id:Date.now(),type:'activity',child:child.name,time:'刚刚',desc:theme+'：'+( document.getElementById('act-desc').value||'参与活动'),tags:['⭐'.repeat(actStar)],actType:currentActType};
+  RECORDS.unshift(rec);
+  closeSheet('sh-add-act');
+  document.getElementById('act-theme').value='';document.getElementById('act-desc').value='';
+  showToast('✅ 活动记录已保存');
+  renderActList();renderHome();
+}
+
+// ===== SOCIAL =====
+function selSocRole(el,role){socRole=role;el.closest('.type-grid').querySelectorAll('.type-c').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');}
+function renderSocMatrix(){
+  const el=document.getElementById('soc-matrix');
+  if(!el)return;
+  const names=CHILDREN_DATA.slice(0,6).map(c=>c.name.slice(0,2));
+  const colors=['#FF6B35','#9B5DE5','#45B7D1','#2ECC71','#FFD23F','#FF6B9B'];
+  let html='<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:11px;width:100%"><tr><td style="padding:4px"></td>'+names.map((n,i)=>'<td style="padding:4px 6px;text-align:center;font-weight:700;color:'+colors[i]+'">'+n+'</td>').join('')+'</tr>';
+  names.forEach((n,i)=>{html+='<tr><td style="padding:4px 6px;font-weight:700;color:'+colors[i]+'">'+n+'</td>'+names.map((_,j)=>i===j?'<td style="padding:4px 6px;text-align:center;color:#ccc">-</td>':'<td style="padding:4px 6px;text-align:center">'+(Math.random()>0.5?'🟠':'⚪')+'</td>').join('')+'</tr>';});
+  html+='</table></div><div style="font-size:11px;color:var(--lt);margin-top:8px">🟠 频繁互动 · ⚪ 较少互动</div>';
+  el.innerHTML=html;
+}
+function saveSocial(){
+  const childId=document.getElementById('soc-child').value;
+  if(!childId){showToast('请先选择幼儿');return;}
+  if(!socRole){showToast('请选择社交角色');return;}
+  const child=getChild(childId);
+  const desc=document.getElementById('soc-desc').value.trim()||'交往行为观察';
+  const rec={id:Date.now(),type:'social',child:child.name,time:'刚刚',desc,tags:[{leader:'👑领导者',follower:'🤗跟随者',mediator:'☮️调解者',observer:'🔭观察者'}[socRole]],role:socRole};
+  RECORDS.unshift(rec);
+  document.getElementById('soc-desc').value='';
+  showToast('✅ 交往记录已保存');
+  renderHome();
+}
+
+// ===== INTELLIGENCE =====
+let intelScores={};
+function initIntelGrid(){
+  const g=document.getElementById('intel-grid');
+  if(!g)return;
+  intelScores={};
+  g.innerHTML=INTELS.map((it,idx)=>'<div class="intel-c" id="ic-'+it.k+'"><div class="ic-icon">'+it.icon+'</div><div class="ic-name">'+it.name+'</div><div style="font-size:11px;color:var(--lt);margin-bottom:8px">'+it.desc+'</div><div class="ic-stars">'+[1,2,3,4,5].map(v=>'<span class="ic-star" onclick="setIntelStar(''+it.k+'','+v+',this)">★</span>').join('')+'</div></div>').join('');
+}
+function loadIntel(){
+  const id=document.getElementById('intel-child').value;
+  if(!id)return;
+  const c=getChild(id);
+  intelScores={...c.intel};
+  INTELS.forEach(it=>{
+    setIntelStarDirect(it.k,c.intel[it.k]||3);
+  });
+  updateRadar();
+}
+function setIntelStar(k,v,el){
+  intelScores[k]=v;
+  const stars=el.closest('.ic-stars').querySelectorAll('.ic-star');
+  stars.forEach((s,i)=>s.classList.toggle('on',i<v));
+  el.closest('.intel-c').classList.add('sel');
+  updateRadar();
+}
+function setIntelStarDirect(k,v){
+  const ic=document.getElementById('ic-'+k);
+  if(!ic)return;
+  ic.querySelectorAll('.ic-star').forEach((s,i)=>s.classList.toggle('on',i<v));
+}
+function updateRadar(){
+  const vals=INTELS.map(it=>intelScores[it.k]||0);
+  if(!radarChart){
+    const ctx=document.getElementById('radar-chart')?.getContext('2d');
+    if(!ctx)return;
+    radarChart=new Chart(ctx,{type:'radar',data:{labels:INTELS.map(i=>i.name),datasets:[{label:'智能评估',data:vals,borderColor:'#FF6B35',backgroundColor:'rgba(255,107,53,.15)',borderWidth:2,pointBackgroundColor:'#FF6B35',pointRadius:3}]},options:{responsive:true,scales:{r:{min:0,max:5,ticks:{stepSize:1,font:{size:10}},pointLabels:{font:{size:10}}}},plugins:{legend:{display:false}}}});
+  } else {
+    radarChart.data.datasets[0].data=vals;
+    radarChart.update();
+  }
+}
+function saveIntel(){
+  const id=document.getElementById('intel-child').value;
+  if(!id){showToast('请先选择幼儿');return;}
+  const c=getChild(id);
+  Object.assign(c.intel,intelScores);
+  showToast('✅ 多元智能评估已保存');
+}
+
+// ===== ATTENTION =====
+let attItemScores=Array(10).fill(3);
+function initAttItems(){
+  const el=document.getElementById('att-items');
+  if(!el)return;
+  el.innerHTML=ATT_ITEMS.map((it,i)=>'<div class="dim-row"><div class="dim-label" style="font-size:12px;flex:1;padding-right:8px">'+it+'</div><div style="display:flex;gap:4px" id="att-s-'+i+'">'+[1,2,3,4,5].map(v=>'<span class="s-btn" style="font-size:16px" onclick="setAttItem('+i+','+v+',this)">★</span>').join('')+'</div></div>').join('');
+  attItemScores.fill(3);
+  attItemScores.forEach((_,i)=>setAttItemDirect(i,3));
+  updateAttScore();
+}
+function setAttItem(i,v,el){
+  attItemScores[i]=v;
+  el.closest('[id]').querySelectorAll('.s-btn').forEach((s,j)=>s.classList.toggle('on',j<v));
+  updateAttScore();
+}
+function setAttItemDirect(i,v){
+  const row=document.getElementById('att-s-'+i);
+  if(row)row.querySelectorAll('.s-btn').forEach((s,j)=>s.classList.toggle('on',j<v));
+}
+function updateAttScore(){
+  const total=attItemScores.reduce((a,b)=>a+b,0);
+  const score=Math.round(total/50*100);
+  document.getElementById('att-score').textContent=score;
+  document.getElementById('att-grade').textContent=getAttGrade(score);
+}
+function loadAtt(){
+  const id=document.getElementById('att-child').value;
+  if(!id)return;
+  const c=getChild(id);
+  const base=Math.round(c.att/20);
+  attItemScores=Array(10).fill(base);
+  attItemScores.forEach((_,i)=>setAttItemDirect(i,base));
+  updateAttScore();
+  renderAttAge(c);
+}
+function renderAttAge(c){
+  const el=document.getElementById('att-age');
+  if(!el)return;
+  const age=parseInt(c.age)||4;
+  const std=age<=3?{min:5,max:10}:age<=4?{min:8,max:15}:age<=5?{min:12,max:20}:{min:15,max:25};
+  el.innerHTML='<div style="font-size:13px;line-height:2"><div>📐 <strong>'+c.age+'参考标准</strong></div><div>专注时长：'+std.min+'~'+std.max+' 分钟</div><div>当前评估：'+getAttGrade(c.att)+'（'+c.att+'分）</div><div style="margin-top:8px;font-size:12px;color:var(--lt)">该评估仅为教育观察参考，不具临床诊断效力。</div></div>';
+}
+function saveAtt(){
+  const id=document.getElementById('att-child').value;
+  if(!id){showToast('请先选择幼儿');return;}
+  const c=getChild(id);
+  const total=attItemScores.reduce((a,b)=>a+b,0);
+  c.att=Math.round(total/50*100);
+  showToast('✅ 注意力评估已保存（'+c.att+'分）');
+}
+
+// ===== PERSONALITY =====
+function initPerCards(){
+  const el=document.getElementById('per-disc-cards');
+  if(!el)return;
+  perChecked={D:[],I:[],S:[],C:[]};
+  el.innerHTML=Object.entries(DISC_TYPES).map(([k,t])=>'<div class="card" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="font-size:24px">'+t.icon+'</span><div><div style="font-size:15px;font-weight:800">'+t.name+'</div><div style="font-size:12px;color:var(--lt)">勾选符合的特征</div></div></div>'+t.traits.map((tr,i)=>'<div onclick="toggleTrait(''+k+'','+i+',this)" style="padding:9px 12px;border-radius:var(--rs);border:1.5px solid var(--bdr);font-size:13px;margin-bottom:7px;cursor:pointer;transition:all .15s" id="tr-'+k+'-'+i+'">'+tr+'</div>').join('')+'</div>').join('');
+}
+function toggleTrait(type,i,el){
+  const arr=perChecked[type];
+  const idx=arr.indexOf(i);
+  if(idx>=0){arr.splice(idx,1);el.style.background='';el.style.borderColor='var(--bdr)';el.style.color='var(--txt)';}
+  else{arr.push(i);el.style.background=discInfo(type).bg;el.style.borderColor=discInfo(type).color;el.style.color=discInfo(type).color;el.style.fontWeight='700';}
+}
+function analyzePer(){
+  const counts={D:perChecked.D.length,I:perChecked.I.length,S:perChecked.S.length,C:perChecked.C.length};
+  const total=Object.values(counts).reduce((a,b)=>a+b,0);
+  if(total<3){showToast('请至少勾选3项特征');return;}
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const main=sorted[0][0], sub=sorted[1][0];
+  const mt=discInfo(main), st=discInfo(sub);
+  const res=document.getElementById('per-result');
+  res.style.display='block';
+  res.innerHTML='<div class="card"><div class="sec-hd"><h3>🎉 性格分析结果</h3></div><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><div style="font-size:48px">'+mt.icon+'</div><div><div style="font-size:16px;font-weight:800;margin-bottom:4px">'+mt.name+'</div><div style="font-size:13px;color:var(--lt)">辅助类型：'+st.icon+' '+st.name+'</div></div></div><div style="background:var(--bg);border-radius:var(--rs);padding:14px;font-size:13px;line-height:1.8"><div style="font-weight:700;margin-bottom:6px">✅ 教育建议：</div><div>• 给予充分的表达与展示机会</div><div>• 设计符合'+mt.name+'特质的活动</div><div>• 帮助建立规则感和耐心</div><div>• 鼓励关注他人感受</div></div></div>';
+  res.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function loadPer(){
+  const id=document.getElementById('per-child').value;
+  if(!id)return;
+  // reset UI
+  perChecked={D:[],I:[],S:[],C:[]};
+  document.querySelectorAll('[id^=tr-]').forEach(el=>{el.style.background='';el.style.borderColor='var(--bdr)';el.style.color='var(--txt)';el.style.fontWeight='';});
+  document.getElementById('per-result').style.display='none';
+}
+function savePer(){
+  const id=document.getElementById('per-child').value;
+  if(!id){showToast('请先选择幼儿');return;}
+  showToast('✅ 性格评估已保存');
+}
+
+// ===== RECORDS =====
+function recCardHtml(r){
+  const color={observe:'var(--pri)',activity:'var(--grn)',social:'var(--suc)',intel:'var(--pur)'}[r.type]||'var(--pri)';
+  const typeLabel={observe:'课堂观察',activity:'活动记录',social:'交往观察',intel:'智能评估'}[r.type]||r.type;
+  return '<div class="rec-card" style="border-left-color:'+color+'"><div class="rc-hd"><div class="rc-name">'+r.child+'</div><div class="rc-time">'+r.time+'</div></div><div class="rc-body">'+r.desc.slice(0,80)+(r.desc.length>80?'...':'')+'</div><div class="rc-tags"><span class="tag" style="background:'+color+'22;color:'+color+'">'+typeLabel+'</span>'+r.tags.map(t=>'<span class="tag t-or">'+t+'</span>').join('')+'</div></div>';
+}
+function renderAllRecs(){
+  const el=document.getElementById('all-recs');
+  if(!el)return;
+  const list=currentRecFilter==='all'?RECORDS:RECORDS.filter(r=>r.type===currentRecFilter);
+  if(!list.length){el.innerHTML='<div class="empty"><div class="ei">📂</div><div class="et">暂无记录</div></div>';return;}
+  el.innerHTML=list.map(r=>recCardHtml(r)).join('');
+}
+function filterRecs(t,el){
+  currentRecFilter=t;
+  const par=el.closest('.hdr');
+  if(par){par.querySelectorAll('.chip').forEach(c=>{c.classList.remove('on');c.style.background='rgba(255,255,255,.2)';c.style.color='#fff';c.style.border='none';});el.classList.add('on');el.style.background='rgba(255,255,255,.9)';el.style.color='var(--pri)';el.style.border='none';}
+  renderAllRecs();
+}
+
+// ===== REPORT =====
+function refreshRptSel(){
+  populateSel('rpt-child',CHILDREN_DATA);
+}
+function loadReport(){
+  const id=document.getElementById('rpt-child').value;
+  if(!id){document.getElementById('rpt-content').innerHTML='<div class="empty"><div class="ei">📋</div><div class="et">选择幼儿生成报告</div><div class="es">汇总所有评估数据<br>生成个性化成长档案</div></div>';return;}
+  viewReport(id);
+}
+function viewReport(id){
+  const c=getChild(id);
+  const d=discInfo(c.disc);
+  const sortedIntels=Object.entries(c.intel).sort((a,b)=>b[1]-a[1]);
+  const topIntel=INTELS.find(i=>i.k===sortedIntels[0][0]);
+  document.getElementById('rpt-child').value=c.id;
+  const html='<div class="rpt-hdr"><div class="rpt-ava">'+c.name[1]+'</div><div><div style="font-size:20px;font-weight:800;margin-bottom:4px">'+c.name+'</div><div style="opacity:.85;font-size:13px;margin-bottom:10px">'+c.age+' · '+c.class+' · 2025秋季</div><div style="display:flex;gap:6px;flex-wrap:wrap"><span style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);padding:3px 10px;border-radius:20px;font-size:11px">'+d.icon+' '+d.name+'</span><span style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);padding:3px 10px;border-radius:20px;font-size:11px">注意力 '+c.att+'分</span></div></div></div>'
+  +'<div class="card"><div class="sec-hd"><h3>🧠 多元智能图谱</h3></div>'+INTELS.map(i=>'<div class="prog-item"><div class="prog-hd"><span class="prog-lbl">'+i.icon+' '+i.name+'</span><span class="prog-val">'+c.intel[i.k]+'/5星</span></div><div class="prog-bar"><div class="prog-fill" style="width:'+(c.intel[i.k]*20)+'%;background:'+COLORS[INTELS.indexOf(i)%COLORS.length]+'"></div></div></div>').join('')
+  +'<div style="margin-top:12px;padding:12px;background:var(--bg);border-radius:var(--rs);font-size:13px"><strong>优势智能：</strong>'+topIntel?.name+' ('+topIntel?.desc+')</div></div>'
+  +'<div class="card"><div class="sec-hd"><h3>🎯 注意力发展</h3></div><div style="display:flex;align-items:center;gap:16px"><div style="font-size:42px;font-weight:900;color:#667eea">'+c.att+'</div><div><div style="font-size:16px;font-weight:700;margin-bottom:4px">'+getAttGrade(c.att)+'</div><div style="font-size:12px;color:var(--lt)">综合注意力指数</div></div></div></div>'
+  +'<div class="card"><div class="sec-hd"><h3>🌈 性格特质</h3></div><div style="display:flex;gap:12px;align-items:center"><span style="font-size:40px">'+d.icon+'</span><div><div style="font-weight:800;font-size:15px;margin-bottom:6px">'+d.name+'</div>'+d.traits.slice(0,3).map(t=>'<div style="font-size:12px;color:var(--lt);line-height:1.8">• '+t+'</div>').join('')+'</div></div></div>'
+  +'<div class="card" style="background:linear-gradient(135deg,#f8f0ff,#fff0f8)"><div class="sec-hd"><h3>🚀 生涯启蒙方向</h3></div><div style="font-size:13px;line-height:2;color:#555">基于<strong>'+topIntel?.name+'</strong>优势和<strong>'+d.name+'</strong>特质：<br>• <strong>'+( {'lang':'文学表达、语言教育','logic':'科技探索、逻辑游戏','space':'艺术创作、建筑设计','music':'音乐表演、艺术培训','body':'体育运动、舞蹈表演','inter':'教育管理、社会服务','intra':'心理咨询、研究探索','nature':'生命科学、环境保护'}[topIntel?.k||'lang'])+'</strong><br>• 建议多创造相关体验机会</div></div>'
+  +'<div class="card"><div class="sec-hd"><h3>💬 教师寄语</h3></div><div style="font-size:13px;line-height:1.9;color:#555">亲爱的'+c.name+'家长：<br>经过这段时间的观察，'+c.name+'在各方面都有显著进步。孩子在'+topIntel?.name+'方面表现出很强的天赋，建议在家中多提供相关的游戏和探索机会。同时，我们也将持续关注孩子的全面发展，期待与您携手共育！</div></div>'
+  +'<button class="btn btn-g btn-full">📤 分享给家长</button><div style="height:20px"></div>';
+  document.getElementById('rpt-content').innerHTML=html;
+  setTimeout(()=>document.querySelectorAll('#rpt-content .prog-fill').forEach(el=>{const w=el.style.width;el.style.width='0';setTimeout(()=>el.style.width=w,100);}),50);
+}
+
+// ===== GUIDE =====
+function renderGuide(){
+  const steps=document.getElementById('guide-steps');
+  if(steps&&!steps.children.length){
+    const list=[{t:'建立幼儿档案',d:'开学第一周录入全班幼儿基本信息，包括姓名、性别、生日等。'},
+      {t:'日常课堂观察',d:'每次活动后15分钟内完成六维评分和行为描述，每周至少4次。'},
+      {t:'月度智能评分',d:'每月1-5日，基于上月观察更新8维多元智能星级评分。'},
+      {t:'注意力评估',d:'每两周进行一次注意力行为量表评估，关注趋势变化。'},
+      {t:'性格类型评估',d:'基于4周观察，勾选DISC特征，生成性格类型分析报告。'},
+      {t:'生成成长报告',d:'每月/学期末生成个性化报告，面谈解读后发送给家长。'}];
+    steps.innerHTML=list.map((s,i)=>'<div class="guide-step"><div class="gs-num">'+(i+1)+'</div><div><div class="gs-title">'+s.t+'</div><div class="gs-desc">'+s.d+'</div></div></div>').join('');
+  }
+  const sch=document.getElementById('guide-schedule');
+  if(sch&&!sch.children.length){
+    const items=[{t:'每日',c:'活动后即时记录，放学前整理补充'},
+      {t:'每周',c:'更新注意力记录，汇总本周观察亮点'},
+      {t:'每月',c:'多元智能评分、性格评估、月度简报'},
+      {t:'学期',c:'完整成长报告、家长沟通会、数据备份'}];
+    sch.innerHTML=items.map(it=>'<div class="dim-row"><div style="font-size:13px;font-weight:800;color:var(--pri);width:50px;flex-shrink:0">'+it.t+'</div><div style="font-size:13px;color:var(--lt)">'+it.c+'</div></div>').join('');
+  }
+  const rules=document.getElementById('guide-rules');
+  if(rules&&!rules.children.length){
+    const r=['⚠️ 评估是工具，不是给孩子"贴标签"','🔒 幼儿数据严格保密，不公开比较排名','💬 报告发送前需与家长面谈解读','🔄 性格类型需基于4周以上持续观察','👥 重大评估结论需与配班教师核对'];
+    rules.innerHTML=r.map(s=>'<div class="notice" style="margin-bottom:8px"><span>📌</span><div>'+s+'</div></div>').join('');
+  }
+}
+
+// ===== INIT =====
+function populateAllSels(){
+  ['obs-child','intel-child','att-child','per-child','soc-child','act-child'].forEach(id=>populateSel(id,CHILDREN_DATA));
+}
+function init(){
+  initTime();setInterval(initTime,30000);
+  populateAllSels();
+  initObsDims();
+  initIntelGrid();
+  initAttItems();
+  initPerCards();
+  renderHome();
+  renderChildren(CHILDREN_DATA);
+  renderSocMatrix();
+  renderActList();
+  // Set default date display
+  document.querySelectorAll('.obs-date').forEach(el=>el.textContent=new Date().toLocaleDateString('zh-CN'));
+  // Load first child defaults
+  setTimeout(()=>{
+    const fc=CHILDREN_DATA[0];
+    ['intel-child','att-child','per-child'].forEach(id=>{const el=document.getElementById(id);if(el&&el.options.length>1)el.selectedIndex=1;});
+    loadIntel();loadAtt();
+  },100);
+}
+window.addEventListener('load',init);
+</script>
+</body>
+</html>
