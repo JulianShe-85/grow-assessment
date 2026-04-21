@@ -1,8 +1,11 @@
 {
   "name": "grow-assessment",
   "version": "1.0.0",
-  "description": "幼儿成长评估系统",
+  "description": "幼芽成长评估系统 - 基于多元智能与DISC模型的幼儿发展评估平台",
   "scripts": {
-    "start": "npx serve ."
-  }
+    "start": "npx serve . -l 8088",
+    "dev": "npx serve . -l 8088 --no-clipboard"
+  },
+  "keywords": ["幼儿评估", "多元智能", "DISC", "教育"],
+  "license": "MIT"
 }
