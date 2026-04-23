@@ -9,6 +9,18 @@
   ],
   "routes": [
     {
+      "src": "/dashboard",
+      "dest": "/dashboard.html"
+    },
+    {
+      "src": "/observe",
+      "dest": "/observe.html"
+    },
+    {
+      "src": "/parent",
+      "dest": "/parent.html"
+    },
+    {
       "src": "/app",
       "dest": "/app.html"
     },

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="幼芽AI智慧观察系统 - 园长端管理后台，实时情绪热力图、天赋发现、多元智能分析">
+<meta name="theme-color" content="#6366F1">
+<title>幼芽AI智慧观察 · 园长端</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--pri:#6366F1;--pri2:#8B5CF6;--pri3:#4F46E5;--acc:#06B6D4;--suc:#10B981;--warn:#F59E0B;--dang:#EF4444;--pink:#EC4899;--bg:#F0F1F5;--card:#fff;--txt:#1E1B4B;--txt2:#4B5563;--lt:#9CA3AF;--bdr:#E5E7EB;--shd:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);--shd-lg:0 8px 32px rgba(99,102,241,.12);--r:16px;--rs:10px;--font:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+
+/* Top Nav */
+.topnav{background:linear-gradient(135deg,var(--pri3) 0%,var(--pri) 50%,var(--pri2) 100%);color:#fff;padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(99,102,241,.35)}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;letter-spacing:-.3px}
+.brand .logo{width:32px;height:32px;background:rgba(255,255,255,.2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.nav-r{display:flex;align-items:center;gap:16px}
+.nav-r .badge{background:rgba(255,255,255,.15);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.nav-r .user{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.nav-r .avatar{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:14px}
+
+/* Layout */
+.layout{display:flex;min-height:calc(100vh - 60px)}
+
+/* Sidebar */
+.sidebar{width:230px;background:#fff;border-right:1px solid var(--bdr);padding:12px 0;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto}
+.sec-title{font-size:10px;font-weight:800;color:var(--lt);text-transform:uppercase;letter-spacing:1.2px;padding:12px 20px 4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;font-size:13.5px;color:var(--txt2);transition:all .2s;border-left:3px solid transparent;font-weight:500}
+.nav-item:hover{background:rgba(99,102,241,.04);color:var(--pri);border-left-color:rgba(99,102,241,.3)}
+.nav-item.active{background:rgba(99,102,241,.08);color:var(--pri);border-left-color:var(--pri);font-weight:700}
+.nav-item .icon{width:20px;text-align:center;font-size:15px}
+.nav-item .count{margin-left:auto;background:var(--dang);color:#fff;font-size:10px;padding:1px 7px;border-radius:10px;font-weight:700}
+
+/* Main */
+.main{flex:1;padding:24px;max-width:1400px}
+
+/* Page Header */
+.ph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px}
+.ph h1{font-size:22px;font-weight:900;letter-spacing:-.5px}
+.ph p{font-size:13px;color:var(--lt);margin-top:2px;font-weight:500}
+.ph .actions{display:flex;gap:8px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:var(--rs);font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all .2s;font-family:var(--font);letter-spacing:-.1px}
+.btn-p{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.3)}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(99,102,241,.4)}
+.btn-s{background:#fff;color:var(--txt);border:1.5px solid var(--bdr);font-weight:600}
+.btn-s:hover{border-color:var(--pri);color:var(--pri)}
+.btn-d{background:rgba(239,68,68,.08);color:var(--dang);border:1.5px solid rgba(239,68,68,.2)}
+.btn-sm{padding:5px 12px;font-size:12px}
+
+/* Cards */
+.card{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:var(--shd);border:1px solid rgba(0,0,0,.03);margin-bottom:16px}
+.ctitle{font-size:15px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;letter-spacing:-.2px}
+.ctitle .icon{font-size:18px}
+
+/* Stat Grid */
+.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px}
+.stat{background:#fff;border-radius:var(--r);padding:18px;box-shadow:var(--shd);border:1px solid rgba(0,0,0,.03);position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0}
+.s-in::before{background:var(--pri)} .s-em::before{background:var(--pink)} .s-ta::before{background:var(--acc)} .s-al::before{background:var(--dang)} .s-wo::before{background:var(--warn)}
+.stat .si{font-size:24px;margin-bottom:6px}
+.stat .sv{font-size:26px;font-weight:900;letter-spacing:-1px}
+.stat .sl{font-size:12px;color:var(--lt);margin-top:3px;font-weight:600}
+.stat .st{font-size:11px;margin-top:4px;display:flex;align-items:center;gap:3px;font-weight:600}
+.st-up{color:var(--suc)} .st-down{color:var(--dang)}
+
+/* Grid */
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g2-1{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.g1-2{display:grid;grid-template-columns:1fr 2fr;gap:16px}
+
+/* Emotion Heatmap */
+.heatmap-wrap{position:relative;background:#F8F9FB;border-radius:var(--rs);padding:16px;min-height:260px}
+.heatmap-grid{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(5,1fr);gap:6px}
+.hm-cell{border-radius:6px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;font-size:11px;font-weight:600;position:relative}
+.hm-cell:hover{transform:scale(1.08);z-index:2;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.hm-cell .emoji{font-size:20px;margin-bottom:2px}
+.hm-cell .name{font-size:9px;color:rgba(255,255,255,.9);text-shadow:0 1px 2px rgba(0,0,0,.3)}
+
+/* Alert List */
+.alert-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--rs);margin-bottom:6px;transition:all .2s;cursor:pointer;border:1px solid transparent}
+.alert-item:hover{background:rgba(239,68,68,.04);border-color:rgba(239,68,68,.1)}
+.alert-item .a-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.a-cry{background:rgba(239,68,68,.1);color:var(--dang)}
+.a-sad{background:rgba(99,102,241,.1);color:var(--pri)}
+.a-conflict{background:rgba(245,158,11,.1);color:var(--warn)}
+.a-lonely{background:rgba(156,163,175,.1);color:var(--lt)}
+.alert-item .a-info{flex:1}
+.alert-item .a-title{font-size:13px;font-weight:700;letter-spacing:-.1px}
+.alert-item .a-desc{font-size:11px;color:var(--lt);margin-top:1px}
+.alert-item .a-time{font-size:11px;color:var(--lt);font-weight:600;white-space:nowrap}
+.alert-item .a-badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700}
+.badge-urgent{background:rgba(239,68,68,.1);color:var(--dang)}
+.badge-warn{background:rgba(245,158,11,.1);color:var(--warn)}
+.badge-info{background:rgba(6,182,212,.1);color:var(--acc)}
+
+/* Talent Card */
+.talent-card{background:#fff;border-radius:var(--r);padding:16px;border:1.5px solid var(--bdr);transition:all .25s;cursor:pointer}
+.talent-card:hover{border-color:var(--pri);box-shadow:0 4px 16px rgba(99,102,241,.12);transform:translateY(-2px)}
+.talent-card .tc-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.talent-card .tc-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px}
+.talent-card .tc-name{font-size:14px;font-weight:800;letter-spacing:-.1px}
+.talent-card .tc-class{font-size:11px;color:var(--lt);font-weight:500}
+.talent-card .tc-tags{display:flex;flex-wrap:wrap;gap:4px}
+.talent-card .tc-tag{padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.2px}
+.tag-lang{background:rgba(99,102,241,.1);color:var(--pri)}
+.tag-math{background:rgba(6,182,212,.1);color:var(--acc)}
+.tag-space{background:rgba(16,185,129,.1);color:var(--suc)}
+.tag-music{background:rgba(236,72,153,.1);color:var(--pink)}
+.tag-sport{background:rgba(245,158,11,.1);color:var(--warn)}
+.tag-social{background:rgba(139,92,246,.1);color:var(--pri2)}
+.tag-self{background:rgba(156,163,175,.1);color:#6B7280}
+.tag-nature{background:rgba(34,197,94,.1);color:#16A34A}
+.talent-card .tc-score{margin-top:8px;display:flex;align-items:center;gap:6px}
+.tc-bar{flex:1;height:6px;background:#F0F1F5;border-radius:3px;overflow:hidden}
+.tc-bar-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.tc-score-num{font-size:12px;font-weight:800;min-width:30px;text-align:right}
+
+/* Table */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--lt);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--bdr)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--bdr);font-size:13px;font-weight:500}
+.tbl tr:hover td{background:rgba(99,102,241,.02)}
+.tbl .child-cell{display:flex;align-items:center;gap:8px}
+.tbl .child-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px}
+.tbl .emotion-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+
+/* Notification */
+.notif{position:fixed;bottom:24px;right:24px;background:rgba(30,27,75,.9);backdrop-filter:blur(12px);color:#fff;border-radius:var(--rs);padding:12px 18px;box-shadow:0 8px 32px rgba(0,0,0,.2);display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;z-index:999;transform:translateX(120%);transition:transform .35s cubic-bezier(.34,1.56,.64,1);border-left:4px solid var(--suc)}
+
+/* Animation */
+@keyframes fi{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.fi{animation:fi .4s ease both}
+.fi1{animation-delay:.05s}.fi2{animation-delay:.1s}.fi3{animation-delay:.15s}.fi4{animation-delay:.2s}.fi5{animation-delay:.25s}
+
+/* Pulse dot */
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--suc);display:inline-block;position:relative}
+.pulse::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--suc);animation:pring 1.5s infinite}
+@keyframes pring{0%{transform:scale(.8);opacity:1}100%{transform:scale(2);opacity:0}}
+
+/* Responsive */
+@media(max-width:1200px){.stat-grid{grid-template-columns:repeat(3,1fr)}.g2,.g3,.g2-1,.g1-2{grid-template-columns:1fr}}
+@media(max-width:900px){.stat-grid{grid-template-columns:repeat(2,1fr)}.sidebar{display:none}.main{padding:16px}}
+</style>
+</head>
+<body>
+<!-- Top Nav -->
+<nav class="topnav">
+  <div class="brand">
+    <div class="logo">🌱</div>
+    幼芽AI智慧观察
+    <span style="font-size:11px;font-weight:600;opacity:.7;margin-left:4px">园长端</span>
+  </div>
+  <div class="nav-r">
+    <div class="badge"><span class="pulse" style="margin-right:4px"></span> 系统运行中</div>
+    <div class="badge">🤖 AI引擎正常</div>
+    <div class="user">
+      <div class="avatar">👤</div>
+      李园长
+    </div>
+  </div>
+</nav>
+
+<div class="layout">
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sec-title">核心功能</div>
+  <div class="nav-item active" onclick="switchPage('overview')"><span class="icon">📊</span>实时概览</div>
+  <div class="nav-item" onclick="switchPage('emotion')"><span class="icon">😊</span>情绪热力图</div>
+  <div class="nav-item" onclick="switchPage('talent')"><span class="icon">⭐</span>天赋发现<span class="count">3</span></div>
+  <div class="nav-item" onclick="switchPage('attention')"><span class="icon">👁</span>注意力分析</div>
+  <div class="sec-title">AI引擎</div>
+  <div class="nav-item" onclick="switchPage('behavior')"><span class="icon">🏃</span>行为识别</div>
+  <div class="nav-item" onclick="switchPage('artwork')"><span class="icon">🎨</span>作品分析</div>
+  <div class="nav-item" onclick="switchPage('glass')"><span class="icon">👓</span>AI眼镜<span class="count">5</span></div>
+  <div class="sec-title">管理</div>
+  <div class="nav-item" onclick="switchPage('alerts')"><span class="icon">🚨</span>告警中心<span class="count">2</span></div>
+  <div class="nav-item" onclick="switchPage('children')"><span class="icon">👶</span>幼儿档案</div>
+  <div class="nav-item" onclick="switchPage('report')"><span class="icon">📋</span>评估报告</div>
+  <div class="nav-item" onclick="switchPage('device')"><span class="icon">📷</span>设备管理</div>
+  <div class="nav-item" onclick="switchPage('settings')"><span class="icon">⚙️</span>系统设置</div>
+</aside>
+
+<!-- Main Content -->
+<main class="main" id="mainContent">
+
+<!-- Page: Overview -->
+<div id="page-overview">
+  <div class="ph">
+    <div><h1>实时概览</h1><p>红黄蓝长沙园 · 今日数据 · <span id="currentTime"></span></p></div>
+    <div class="actions">
+      <button class="btn btn-s" onclick="exportReport()">📋 导出日报</button>
+      <button class="btn btn-p" onclick="refreshData()">🔄 刷新数据</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-grid fi">
+    <div class="stat s-in"><div class="si">👶</div><div class="sv" id="statChildren">186</div><div class="sl">在园幼儿</div><div class="st st-up">↑ 3 本周新增</div></div>
+    <div class="stat s-em"><div class="si">😊</div><div class="sv" id="statHappy">87%</div><div class="sl">情绪积极率</div><div class="st st-up">↑ 2.1% 较昨日</div></div>
+    <div class="stat s-ta"><div class="si">⭐</div><div class="sv" id="statTalent">12</div><div class="sl">天赋发现</div><div class="st st-up">↑ 3 本周新发现</div></div>
+    <div class="stat s-al"><div class="si">🚨</div><div class="sv" id="statAlert">5</div><div class="sl">待处理告警</div><div class="st st-down">2 紧急</div></div>
+    <div class="stat s-wo"><div class="si">🎨</div><div class="sv" id="statArt">28</div><div class="sl">今日作品分析</div><div class="st st-up">↑ 6 较昨日</div></div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="g2-1 fi fi2">
+    <!-- Emotion Radar -->
+    <div class="card">
+      <div class="ctitle"><span class="icon">🧠</span>全园多元智能发展雷达</div>
+      <canvas id="intelRadar" height="240"></canvas>
+    </div>
+    <!-- Alerts -->
+    <div class="card">
+      <div class="ctitle"><span class="icon">🚨</span>实时告警</div>
+      <div id="alertList">
+        <div class="alert-item">
+          <div class="a-icon a-cry">😢</div>
+          <div class="a-info"><div class="a-title">张小朵 持续哭泣</div><div class="a-desc">3号教室角落，已持续3分钟</div></div>
+          <div class="a-time">2分钟前</div>
+          <span class="a-badge badge-urgent">紧急</span>
+        </div>
+        <div class="alert-item">
+          <div class="a-icon a-conflict">⚠️</div>
+          <div class="a-info"><div class="a-title">王明轩 与 李思琪 冲突</div><div class="a-desc">户外活动区，抢夺玩具</div></div>
+          <div class="a-time">5分钟前</div>
+          <span class="a-badge badge-warn">警告</span>
+        </div>
+        <div class="alert-item">
+          <div class="a-icon a-lonely">😔</div>
+          <div class="a-info"><div class="a-title">刘一诺 独处过久</div><div class="a-desc">阅读角独坐18分钟，无互动</div></div>
+          <div class="a-time">8分钟前</div>
+          <span class="a-badge badge-info">提示</span>
+        </div>
+        <div class="alert-item">
+          <div class="a-icon a-sad">😰</div>
+          <div class="a-info"><div class="a-title">陈雨萱 情绪低落</div><div class="a-desc">午睡后情绪评分持续偏低</div></div>
+          <div class="a-time">15分钟前</div>
+          <span class="a-badge badge-info">提示</span>
+        </div>
+        <div class="alert-item">
+          <div class="a-icon a-cry">👶</div>
+          <div class="a-info"><div class="a-title">乳儿室 周子墨 异常哭闹</div><div class="a-desc">哭声分析：饥饿型，已通知保育员</div></div>
+          <div class="a-time">18分钟前</div>
+          <span class="a-badge badge-urgent">紧急</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Emotion Heatmap + Talent -->
+  <div class="g2 fi fi3" style="margin-top:4px">
+    <div class="card">
+      <div class="ctitle"><span class="icon">😊</span>教室情绪热力图 · 小班A</div>
+      <div class="heatmap-wrap">
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span class="icon">⭐</span>本周天赋发现</div>
+      <div id="talentCards" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+    </div>
+  </div>
+
+  <!-- Attention Chart + Recent Artworks -->
+  <div class="g2 fi fi4" style="margin-top:4px">
+    <div class="card">
+      <div class="ctitle"><span class="icon">👁</span>全园注意力分布</div>
+      <canvas id="attentionChart" height="200"></canvas>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span class="icon">🎨</span>今日作品AI分析</div>
+      <table class="tbl">
+        <thead><tr><th>幼儿</th><th>作品</th><th>AI洞察</th><th>倾向</th></tr></thead>
+        <tbody id="artTable">
+          <tr><td><div class="child-cell"><span style="font-size:18px">👧</span>张小朵</div></td><td>🏠 我的家</td><td>暖色为主，构图完整，家庭关系融洽</td><td><span class="tc-tag tag-social">人际智能</span></td></tr>
+          <tr><td><div class="child-cell"><span style="font-size:18px">👦</span>王明轩</div></td><td>🚀 太空飞船</td><td>空间结构复杂，细节丰富，想象力强</td><td><span class="tc-tag tag-space">空间智能</span></td></tr>
+          <tr><td><div class="child-cell"><span style="font-size:18px">👧</span>陈雨萱</div></td><td>🎵 小音符</td><td>节奏性图案重复出现，音乐感知敏锐</td><td><span class="tc-tag tag-music">音乐智能</span></td></tr>
+          <tr><td><div class="child-cell"><span style="font-size:18px">👦</span>赵子豪</div></td><td>🏃 跑步比赛</td><td>人物动态生动，肢体比例准确</td><td><span class="tc-tag tag-sport">运动智能</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- AI Glasses Status -->
+  <div class="card fi fi5" style="margin-top:4px">
+    <div class="ctitle"><span class="icon">👓</span>AI眼镜在线状态</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px" id="glassStatus"></div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- Notification -->
+<div class="notif" id="notif"></div>
+
+<script>
+// Mock Data
+const CHILDREN = [
+  {name:'张小朵',cls:'小班A',emoji:'👧',emotions:['😊','😊','😢','😊','☺️','😊','😊']},
+  {name:'王明轩',cls:'小班A',emoji:'👦',emotions:['😊','😠','😊','😊','😊','😊','😐']},
+  {name:'李思琪',cls:'小班A',emoji:'👧',emotions:['😊','😊','😊','😠','😊','😊','😊']},
+  {name:'刘一诺',cls:'小班A',emoji:'👦',emotions:['😔','😔','😐','😊','😔','😐','😔']},
+  {name:'陈雨萱',cls:'小班A',emoji:'👧',emotions:['😊','😊','😰','😰','😐','😊','😊']},
+  {name:'赵子豪',cls:'小班A',emoji:'👦',emotions:['😊','😊','😊','😊','😊','😊','😊']},
+  {name:'周子墨',cls:'乳儿班',emoji:'👶',emotions:['😢','😢','😢','👶','😊','😢','😢']},
+  {name:'林小雨',cls:'小班A',emoji:'👧',emotions:['😊','😊','😊','😊','😊','😊','😊']},
+  {name:'孙浩然',cls:'小班B',emoji:'👦',emotions:['😊','😊','😊','😐','😊','😊','😊']},
+  {name:'杨思远',cls:'小班B',emoji:'👦',emotions:['😊','😊','😊','😊','😊','😊','😊']},
+  {name:'吴欣怡',cls:'小班B',emoji:'👧',emotions:['😊','☺️','😊','😊','😊','😊','😊']},
+  {name:'黄子涵',cls:'小班B',emoji:'👦',emotions:['😊','😊','😊','😊','😊','😊','😊']},
+  {name:'马一鸣',cls:'中班A',emoji:'👦',emotions:['😊','😊','😊','😊','😊','😊','😊']},
+  {name:'朱芷晴',cls:'中班A',emoji:'👧',emotions:['😊','😊','😊','😊','😊','😊','😊']},
+  {name:'徐子涵',cls:'中班A',emoji:'👦',emotions:['😊','😊','😊','😊','😊','😊','😊']},
+  {name:'何雨桐',cls:'中班B',emoji:'👧',emotions:['😊','😊','😊','😊','😊','😊','😊']},
+];
+
+const TALENTS = [
+  {name:'王明轩',cls:'小班A',emoji:'👦',tags:['tag-space','tag-math'],labels:['空间智能','逻辑数学'],score:92,color:'var(--acc)'},
+  {name:'陈雨萱',cls:'小班A',emoji:'👧',tags:['tag-music'],labels:['音乐智能'],score:88,color:'var(--pink)'},
+  {name:'张小朵',cls:'小班A',emoji:'👧',tags:['tag-lang','tag-social'],labels:['语言智能','人际智能'],score:85,color:'var(--pri)'},
+  {name:'赵子豪',cls:'小班A',emoji:'👦',tags:['tag-sport'],labels:['运动智能'],score:82,color:'var(--warn)'},
+  {name:'马一鸣',cls:'中班A',emoji:'👦',tags:['tag-nature','tag-space'],labels:['自然认知','空间智能'],score:80,color:'#16A34A'},
+  {name:'朱芷晴',cls:'中班A',emoji:'👧',tags:['tag-self','tag-lang'],labels:['自我认知','语言智能'],score:78,color:'#6B7280'},
+];
+
+const GLASS_TEACHERS = [
+  {name:'王老师',cls:'小班A',battery:85,status:'在线',last:'2分钟前提醒：张小朵哭泣'},
+  {name:'李老师',cls:'小班B',battery:72,status:'在线',last:'5分钟前提醒：户外安全'},
+  {name:'张老师',cls:'中班A',battery:91,status:'在线',last:'暂无告警'},
+  {name:'赵老师',cls:'乳儿班',battery:45,status:'充电中',last:'18分钟前提醒：周子墨哭闹'},
+  {name:'陈老师',cls:'中班B',battery:63,status:'在线',last:'10分钟前提醒：活动转换'},
+];
+
+const EMOTION_COLORS = {
+  '😊':'rgba(16,185,129,.7)','☺️':'rgba(6,182,212,.6)','😐':'rgba(156,163,175,.5)',
+  '😔':'rgba(99,102,241,.5)','😰':'rgba(139,92,246,.6)','😢':'rgba(239,68,68,.6)',
+  '😠':'rgba(245,158,11,.6)','👶':'rgba(236,72,153,.5)'
+};
+
+// Time
+function updateTime(){document.getElementById('currentTime').textContent=new Date().toLocaleString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+updateTime();setInterval(updateTime,1000);
+
+// Heatmap
+function renderHeatmap(){
+  const grid=document.getElementById('heatmapGrid');
+  grid.innerHTML='';
+  const positions=['积木区','阅读角','美工区','角色区','科学区','音乐区','户外','走廊'];
+  CHILDREN.slice(0,16).forEach((c,i)=>{
+    const em=c.emotions[Math.floor(Math.random()*c.emotions.length)];
+    const col=EMOTION_COLORS[em]||'rgba(16,185,129,.5)';
+    const cell=document.createElement('div');
+    cell.className='hm-cell';
+    cell.style.background=col;
+    cell.innerHTML=`<div class="emoji">${em}</div><div class="name">${c.name}</div>`;
+    cell.title=`${c.name} · ${c.cls} · ${positions[i%positions.length]}`;
+    grid.appendChild(cell);
+  });
+}
+renderHeatmap();
+
+// Talent Cards
+function renderTalents(){
+  const wrap=document.getElementById('talentCards');
+  wrap.innerHTML='';
+  TALENTS.forEach(t=>{
+    const card=document.createElement('div');
+    card.className='talent-card';
+    card.innerHTML=`
+      <div class="tc-head"><div class="tc-avatar" style="background:${t.color}20">${t.emoji}</div><div><div class="tc-name">${t.name}</div><div class="tc-class">${t.cls}</div></div></div>
+      <div class="tc-tags">${t.tags.map((tag,i)=>`<span class="tc-tag ${tag}">${t.labels[i]}</span>`).join('')}</div>
+      <div class="tc-score"><div class="tc-bar"><div class="tc-bar-fill" style="width:${t.score}%;background:${t.color}"></div></div><div class="tc-score-num" style="color:${t.color}">${t.score}</div></div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+renderTalents();
+
+// Glass Status
+function renderGlasses(){
+  const wrap=document.getElementById('glassStatus');
+  wrap.innerHTML='';
+  GLASS_TEACHERS.forEach(t=>{
+    const isOnline=t.status==='在线';
+    const div=document.createElement('div');
+    div.style.cssText='background:#F8F9FB;border-radius:12px;padding:12px;border:1px solid var(--bdr)';
+    div.innerHTML=`
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <span style="font-size:18px">👓</span>
+        <span style="font-weight:700;font-size:13px">${t.name}</span>
+        <span style="margin-left:auto;font-size:10px;font-weight:700;color:${isOnline?'var(--suc)':'var(--warn)'}">${t.status}</span>
+      </div>
+      <div style="font-size:11px;color:var(--lt);margin-bottom:4px">🔋 ${t.battery}% · ${t.cls}</div>
+      <div style="font-size:11px;color:var(--txt2)">💬 ${t.last}</div>
+    `;
+    wrap.appendChild(div);
+  });
+}
+renderGlasses();
+
+// Intel Radar Chart
+const intelCtx=document.getElementById('intelRadar').getContext('2d');
+new Chart(intelCtx,{
+  type:'radar',
+  data:{
+    labels:['语言','逻辑数学','空间','音乐','运动','人际','自我认知','自然认知'],
+    datasets:[
+      {label:'全园平均',data:[3.8,3.5,3.2,3.6,3.9,3.7,3.4,3.1],backgroundColor:'rgba(99,102,241,.12)',borderColor:'#6366F1',borderWidth:2.5,pointBackgroundColor:'#6366F1',pointRadius:4},
+      {label:'上月平均',data:[3.5,3.3,3.0,3.4,3.7,3.5,3.2,2.9],backgroundColor:'rgba(156,163,175,.08)',borderColor:'#9CA3AF',borderWidth:1.5,borderDash:[4,4],pointRadius:2}
+    ]
+  },
+  options:{
+    scales:{r:{min:0,max:5,ticks:{stepSize:1,font:{size:10},backdropColor:'transparent'},pointLabels:{font:{size:12,weight:'600'}},grid:{color:'rgba(0,0,0,.06)'}}},
+    plugins:{legend:{position:'bottom',labels:{font:{size:11,weight:'600'},usePointStyle:true,pointStyle:'circle'}}},
+    animation:{duration:800}
+  }
+});
+
+// Attention Chart
+const attCtx=document.getElementById('attentionChart').getContext('2d');
+new Chart(attCtx,{
+  type:'bar',
+  data:{
+    labels:['高度专注','较好专注','一般专注','易分散','广泛探索'],
+    datasets:[
+      {label:'小班',data:[12,28,18,8,6],backgroundColor:'rgba(99,102,241,.7)',borderRadius:6},
+      {label:'中班',data:[15,32,14,5,4],backgroundColor:'rgba(139,92,246,.7)',borderRadius:6},
+      {label:'大班',data:[18,35,10,3,2],backgroundColor:'rgba(6,182,212,.7)',borderRadius:6}
+    ]
+  },
+  options:{
+    scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:11}}}},
+    plugins:{legend:{position:'bottom',labels:{font:{size:11,weight:'600'},usePointStyle:true,pointStyle:'circle'}}},
+    animation:{duration:600}
+  }
+});
+
+// Notifications
+function showNotif(msg){
+  const n=document.getElementById('notif');
+  n.textContent=msg;n.style.transform='translateX(0)';
+  setTimeout(()=>{n.style.transform='translateX(120%)'},4000);
+}
+
+// Auto simulate alerts
+const ALERTS=[
+  '👓 王老师收到提醒：张小朵情绪好转',
+  '🤖 AI识别：赵子豪在户外跑跳活跃度突出',
+  '🎨 新作品分析：林小雨 绘画色彩感知力强',
+  '📊 注意力报告：小班A专注度较上周提升5%',
+  '👶 乳儿室：周子墨已安静入睡',
+];
+let alertIdx=0;
+setInterval(()=>{
+  showNotif(ALERTS[alertIdx%ALERTS.length]);alertIdx++;
+},15000);
+
+// Page switching (placeholder)
+function switchPage(p){document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));event.target.closest('.nav-item').classList.add('active');showNotif('🔄 页面切换：'+(event.target.closest('.nav-item').textContent.trim()))}
+function exportReport(){showNotif('📋 日报导出中，稍后推送至邮箱')}
+function refreshData(){showNotif('🔄 数据刷新完成');renderHeatmap()}
+
+// Simulate live stat updates
+setInterval(()=>{
+  const happy=84+Math.floor(Math.random()*6);
+  document.getElementById('statHappy').textContent=happy+'%';
+},8000);
+</script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="幼芽AI智慧观察 - 家长端，每日情绪摘要、天赋发现、成长档案">
+<meta name="theme-color" content="#10B981">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>幼芽AI智慧观察 · 家长端</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--pri:#10B981;--pri2:#059669;--acc:#6366F1;--suc:#10B981;--warn:#F59E0B;--dang:#EF4444;--pink:#EC4899;--bg:#F0FDF4;--card:#fff;--txt:#1E1B4B;--txt2:#4B5563;--lt:#9CA3AF;--bdr:#E5E7EB;--shd:0 2px 8px rgba(16,185,129,.08);--r:16px;--rs:10px;--font:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font);background:var(--bg);color:var(--txt);min-height:100vh;max-width:480px;margin:0 auto}
+
+/* Header */
+.header{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;padding:20px 20px 16px;border-radius:0 0 24px 24px}
+.header .h-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.header .h-title{font-size:18px;font-weight:900;letter-spacing:-.3px}
+.header .h-date{font-size:11px;opacity:.8;font-weight:500}
+.header .child-info{display:flex;align-items:center;gap:12px}
+.child-avatar-lg{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:30px}
+.child-name{font-size:20px;font-weight:900;letter-spacing:-.3px}
+.child-class{font-size:12px;opacity:.85;font-weight:500;margin-top:2px}
+.emotion-today{margin-left:auto;text-align:center}
+.emotion-today .emoji{font-size:36px}
+.emotion-today .label{font-size:11px;opacity:.85;font-weight:600;margin-top:2px}
+
+/* Content */
+.content{padding:16px;padding-bottom:80px;margin-top:-8px}
+
+/* Summary Card */
+.summary{background:#fff;border-radius:var(--r);padding:18px;box-shadow:var(--shd);margin-bottom:14px;position:relative;overflow:hidden}
+.summary::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pri),var(--acc))}
+.summary .s-title{font-size:14px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:6px;letter-spacing:-.1px}
+.summary .s-title .icon{font-size:16px}
+.summary .s-text{font-size:13px;line-height:1.7;color:var(--txt2);font-weight:500}
+
+/* Stat Row */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.mini-stat{background:#fff;border-radius:14px;padding:14px;text-align:center;box-shadow:var(--shd)}
+.mini-stat .ms-val{font-size:22px;font-weight:900;letter-spacing:-.5px}
+.mini-stat .ms-label{font-size:10px;color:var(--lt);font-weight:700;margin-top:2px}
+.mini-stat .ms-icon{font-size:20px;margin-bottom:4px}
+
+/* Emotion Timeline */
+.timeline{background:#fff;border-radius:var(--r);padding:16px;box-shadow:var(--shd);margin-bottom:14px}
+.timeline .t-title{font-size:14px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:6px;letter-spacing:-.1px}
+.timeline .t-chart{height:160px}
+.timeline .t-items{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.t-item{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg);border-radius:10px}
+.t-item .t-time{font-size:11px;color:var(--lt);font-weight:600;min-width:50px}
+.t-item .t-emoji{font-size:20px}
+.t-item .t-desc{font-size:12px;color:var(--txt2);font-weight:500;flex:1}
+
+/* Talent Section */
+.talent{background:#fff;border-radius:var(--r);padding:16px;box-shadow:var(--shd);margin-bottom:14px}
+.talent .tl-title{font-size:14px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:6px;letter-spacing:-.1px}
+.talent .tl-chart{height:200px}
+.talent .tl-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tl-tag{padding:4px 12px;border-radius:8px;font-size:11px;font-weight:700}
+.tag-lang{background:rgba(99,102,241,.1);color:var(--acc)}
+.tag-social{background:rgba(139,92,246,.1);color:#8B5CF6}
+.tag-music{background:rgba(236,72,153,.1);color:var(--pink)}
+.tag-space{background:rgba(6,182,212,.1);color:#06B6D4}
+.tag-sport{background:rgba(245,158,11,.1);color:var(--warn)}
+.tag-nature{background:rgba(34,197,94,.1);color:#16A34A}
+
+/* Artworks */
+.artworks{background:#fff;border-radius:var(--r);padding:16px;box-shadow:var(--shd);margin-bottom:14px}
+.artworks .aw-title{font-size:14px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:6px;letter-spacing:-.1px}
+.aw-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+.aw-card{min-width:140px;background:var(--bg);border-radius:12px;padding:12px;flex-shrink:0}
+.aw-card .aw-img{font-size:40px;text-align:center;margin-bottom:6px}
+.aw-card .aw-name{font-size:12px;font-weight:700;margin-bottom:2px}
+.aw-card .aw-insight{font-size:10px;color:var(--lt);font-weight:500;line-height:1.4}
+
+/* Suggestion */
+.suggestion{background:linear-gradient(135deg,rgba(99,102,241,.06),rgba(16,185,129,.04));border:1.5px solid rgba(99,102,241,.12);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.suggestion .sg-title{font-size:14px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:6px;letter-spacing:-.1px;color:var(--acc)}
+.suggestion .sg-list{display:flex;flex-direction:column;gap:6px}
+.suggestion .sg-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--txt2);line-height:1.5;font-weight:500}
+.suggestion .sg-item .num{width:20px;height:20px;border-radius:50%;background:var(--acc);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+
+/* Bottom Bar */
+.bottom-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--bdr);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.b-tab{flex:1;padding:8px 0;text-align:center;cursor:pointer;transition:all .2s}
+.b-tab.active{color:var(--pri)}
+.b-tab .bt-icon{font-size:22px}
+.b-tab .bt-label{font-size:10px;font-weight:700;margin-top:1px}
+.b-tab.active .bt-label{color:var(--pri)}
+
+/* Page */
+.page{display:none}.page.active{display:block}
+
+/* Notif */
+.notif{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:rgba(30,27,75,.92);backdrop-filter:blur(12px);color:#fff;border-radius:12px;padding:10px 18px;font-size:13px;font-weight:600;z-index:999;transition:transform .35s cubic-bezier(.34,1.56,.64,1);max-width:400px;white-space:nowrap}
+
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fi{animation:fi .4s ease both}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="h-top">
+    <div class="h-title">🌱 幼芽AI智慧观察</div>
+    <div class="h-date" id="today"></div>
+  </div>
+  <div class="child-info">
+    <div class="child-avatar-lg">👧</div>
+    <div><div class="child-name">张小朵</div><div class="child-class">小班A · 红黄蓝长沙园</div></div>
+    <div class="emotion-today">
+      <div class="emoji" id="todayEmoji">😊</div>
+      <div class="label" id="todayLabel">今日开心</div>
+    </div>
+  </div>
+</div>
+
+<!-- Page: Today -->
+<div class="content page active" id="page-today">
+  <!-- Daily Summary -->
+  <div class="summary fi">
+    <div class="s-title"><span class="icon">📝</span>今日摘要</div>
+    <div class="s-text">小朵今天整体情绪积极，上午在积木区与同伴合作搭建了"城堡"，表现出较好的空间感知和人际协作能力。下午短暂情绪波动（约3分钟），已由王老师及时安抚。美工区创作活跃，作品色彩丰富。</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-row fi fi1">
+    <div class="mini-stat"><div class="ms-icon">😊</div><div class="ms-val" style="color:var(--suc)">85%</div><div class="ms-label">积极情绪</div></div>
+    <div class="mini-stat"><div class="ms-icon">👁</div><div class="ms-val" style="color:var(--acc)">72%</div><div class="ms-label">平均专注度</div></div>
+    <div class="mini-stat"><div class="ms-icon">🤝</div><div class="ms-val" style="color:var(--pri)">8次</div><div class="ms-label">社交互动</div></div>
+  </div>
+
+  <!-- Emotion Timeline -->
+  <div class="timeline fi fi2">
+    <div class="t-title"><span>😊</span>情绪变化曲线</div>
+    <div class="t-chart"><canvas id="emotionChart"></canvas></div>
+    <div class="t-items">
+      <div class="t-item"><span class="t-time">08:30</span><span class="t-emoji">😊</span><span class="t-desc">入园开心，与老师主动打招呼</span></div>
+      <div class="t-item"><span class="t-time">09:15</span><span class="t-emoji">😊</span><span class="t-desc">积木区合作搭建，专注12分钟</span></div>
+      <div class="t-item"><span class="t-time">10:40</span><span class="t-emoji">😢</span><span class="t-desc">短暂哭泣（3分钟），已安抚</span></div>
+      <div class="t-item"><span class="t-time">11:30</span><span class="t-emoji">😊</span><span class="t-desc">午餐愉快，自主进食</span></div>
+      <div class="t-item"><span class="t-time">14:00</span><span class="t-emoji">☺️</span><span class="t-desc">午睡安静醒来，美工区绘画</span></div>
+      <div class="t-item"><span class="t-time">15:30</span><span class="t-emoji">😊</span><span class="t-desc">户外游戏活跃，跑跳积极</span></div>
+    </div>
+  </div>
+
+  <!-- Talent -->
+  <div class="talent fi fi3">
+    <div class="tl-title"><span>⭐</span>天赋倾向分析</div>
+    <div class="tl-chart"><canvas id="talentChart"></canvas></div>
+    <div class="tl-tags">
+      <span class="tl-tag tag-lang">语言智能 ↑</span>
+      <span class="tl-tag tag-social">人际智能 ↑</span>
+      <span class="tl-tag tag-space">空间智能 →</span>
+    </div>
+  </div>
+
+  <!-- Artworks -->
+  <div class="artworks fi fi4">
+    <div class="aw-title"><span>🎨</span>今日作品</div>
+    <div class="aw-scroll">
+      <div class="aw-card"><div class="aw-img">🏰</div><div class="aw-name">我的城堡</div><div class="aw-insight">空间结构感强，合作意识好</div></div>
+      <div class="aw-card"><div class="aw-img">🏠</div><div class="aw-name">我的家</div><div class="aw-insight">暖色为主，家庭关系融洽</div></div>
+      <div class="aw-card"><div class="aw-img">🌸</div><div class="aw-name">花园</div><div class="aw-insight">色彩丰富，自然观察力强</div></div>
+    </div>
+  </div>
+
+  <!-- Suggestions -->
+  <div class="suggestion fi fi5">
+    <div class="sg-title"><span>💡</span>AI亲子活动建议</div>
+    <div class="sg-list">
+      <div class="sg-item"><span class="num">1</span>睡前故事时间延长至15分钟，鼓励小朵复述故事情节，发展语言表达能力</div>
+      <div class="sg-item"><span class="num">2</span>周末一起搭建积木或乐高，观察其空间创意，给予积极反馈</div>
+      <div class="sg-item"><span class="num">3</span>邀请1-2位小朋友家庭聚会，在熟悉环境中练习社交技能</div>
+    </div>
+  </div>
+</div>
+
+<!-- Page: Growth -->
+<div class="content page" id="page-growth">
+  <div class="summary">
+    <div class="s-title"><span class="icon">📊</span>月度发展追踪</div>
+    <div style="height:240px"><canvas id="growthChart"></canvas></div>
+  </div>
+  <div class="summary" style="margin-top:14px">
+    <div class="s-title"><span class="icon">📈</span>发展里程碑</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg);border-radius:10px"><span style="font-size:16px">✅</span><span style="font-size:12px;font-weight:600;flex:1">能完整讲述一个故事</span><span style="font-size:10px;color:var(--suc);font-weight:700">3月15日达成</span></div>
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg);border-radius:10px"><span style="font-size:16px">✅</span><span style="font-size:12px;font-weight:600;flex:1">能与2名以上同伴合作游戏</span><span style="font-size:10px;color:var(--suc);font-weight:700">3月22日达成</span></div>
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg);border-radius:10px"><span style="font-size:16px">🔄</span><span style="font-size:12px;font-weight:600;flex:1">能独立完成20片拼图</span><span style="font-size:10px;color:var(--warn);font-weight:700">进行中</span></div>
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg);border-radius:10px"><span style="font-size:16px">📋</span><span style="font-size:12px;font-weight:600;flex:1">能识别5种以上情绪</span><span style="font-size:10px;color:var(--lt);font-weight:700">待观察</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Page: Report -->
+<div class="content page" id="page-report">
+  <div class="summary">
+    <div class="s-title"><span class="icon">📋</span>评估报告</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="padding:14px;background:var(--bg);border-radius:12px;cursor:pointer" onclick="showNotif('📋 正在打开Q1天赋发现报告')">
+        <div style="display:flex;align-items:center;gap:8px"><span style="font-size:20px">⭐</span><div style="flex:1"><div style="font-size:13px;font-weight:800">Q1天赋发现深度报告</div><div style="font-size:11px;color:var(--lt);font-weight:500;margin-top:1px">2026年第一季度</div></div><span style="color:var(--lt)">›</span></div>
+      </div>
+      <div style="padding:14px;background:var(--bg);border-radius:12px;cursor:pointer" onclick="showNotif('📋 正在打开3月发展报告')">
+        <div style="display:flex;align-items:center;gap:8px"><span style="font-size:20px">📊</span><div style="flex:1"><div style="font-size:13px;font-weight:800">3月发展追踪报告</div><div style="font-size:11px;color:var(--lt);font-weight:500;margin-top:1px">语言↑ 人际↑ 空间→</div></div><span style="color:var(--lt)">›</span></div>
+      </div>
+      <div style="padding:14px;background:var(--bg);border-radius:12px;cursor:pointer" onclick="showNotif('📋 正在打开注意力分析报告')">
+        <div style="display:flex;align-items:center;gap:8px"><span style="font-size:20px">👁</span><div style="flex:1"><div style="font-size:13px;font-weight:800">注意力维度分析</div><div style="font-size:11px;color:var(--lt);font-weight:500;margin-top:1px">专注型 · 持续性待提升</div></div><span style="color:var(--lt)">›</span></div>
+      </div>
+      <div style="padding:14px;background:var(--bg);border-radius:12px;cursor:pointer" onclick="showNotif('📋 正在打开作品分析合集')">
+        <div style="display:flex;align-items:center;gap:8px"><span style="font-size:20px">🎨</span><div style="flex:1"><div style="font-size:13px;font-weight:800">作品分析合集</div><div style="font-size:11px;color:var(--lt);font-weight:500;margin-top:1px">本季度12幅作品</div></div><span style="color:var(--lt)">›</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Page: Me -->
+<div class="content page" id="page-me">
+  <div class="summary" style="text-align:center">
+    <div style="font-size:48px;margin-bottom:8px">👩</div>
+    <div style="font-size:16px;font-weight:800;letter-spacing:-.2px">张小朵妈妈</div>
+    <div style="font-size:12px;color:var(--lt);font-weight:500;margin-top:2px">红黄蓝长沙园 · 小班A</div>
+  </div>
+  <div style="background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--shd);margin-top:14px">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px;cursor:pointer" onclick="showNotif('🔔 提醒设置')"><span>🔔</span><span style="flex:1;font-size:14px;font-weight:600">提醒设置</span><span style="color:var(--lt)">›</span></div>
+    <div style="padding:14px 16px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px;cursor:pointer" onclick="showNotif('🔒 隐私设置')"><span>🔒</span><span style="flex:1;font-size:14px;font-weight:600">隐私与授权</span><span style="color:var(--lt)">›</span></div>
+    <div style="padding:14px 16px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px;cursor:pointer" onclick="showNotif('💬 联系老师')"><span>💬</span><span style="flex:1;font-size:14px;font-weight:600">联系老师</span><span style="color:var(--lt)">›</span></div>
+    <div style="padding:14px 16px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="showNotif('📖 使用帮助')"><span>📖</span><span style="flex:1;font-size:14px;font-weight:600">使用帮助</span><span style="color:var(--lt)">›</span></div>
+  </div>
+</div>
+
+<!-- Bottom Bar -->
+<div class="bottom-bar">
+  <div class="b-tab active" onclick="switchTab('today')"><div class="bt-icon">📅</div><div class="bt-label">今日</div></div>
+  <div class="b-tab" onclick="switchTab('growth')"><div class="bt-icon">📈</div><div class="bt-label">成长</div></div>
+  <div class="b-tab" onclick="switchTab('report')"><div class="bt-icon">📋</div><div class="bt-label">报告</div></div>
+  <div class="b-tab" onclick="switchTab('me')"><div class="bt-icon">👤</div><div class="bt-label">我的</div></div>
+</div>
+
+<!-- Notification -->
+<div class="notif" id="notif"></div>
+
+<script>
+// Date
+document.getElementById('today').textContent=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+
+// Emotion Chart
+const emCtx=document.getElementById('emotionChart').getContext('2d');
+new Chart(emCtx,{
+  type:'line',
+  data:{
+    labels:['8:00','9:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00'],
+    datasets:[{data:[0.9,0.95,0.3,0.85,0.9,0.8,0.85,0.95,0.9],borderColor:'#10B981',backgroundColor:'rgba(16,185,129,.1)',fill:true,tension:.4,borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#10B981'}]
+  },
+  options:{scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{min:0,max:1,ticks:{callback:v=>v>=0.7?'😊':v>=0.4?'😐':'😢',font:{size:10}},grid:{color:'rgba(0,0,0,.04)'}}},plugins:{legend:{display:false}},animation:{duration:600}}
+});
+
+// Talent Chart
+const tlCtx=document.getElementById('talentChart').getContext('2d');
+new Chart(tlCtx,{
+  type:'radar',
+  data:{
+    labels:['语言','逻辑数学','空间','音乐','运动','人际','自我认知','自然认知'],
+    datasets:[
+      {label:'本月',data:[4.2,3.5,3.8,3.5,3.0,4.0,3.6,3.2],backgroundColor:'rgba(16,185,129,.15)',borderColor:'#10B981',borderWidth:2.5,pointBackgroundColor:'#10B981',pointRadius:4},
+      {label:'上月',data:[3.8,3.3,3.5,3.2,2.8,3.6,3.4,3.0],backgroundColor:'rgba(156,163,175,.08)',borderColor:'#9CA3AF',borderWidth:1.5,borderDash:[4,4],pointRadius:2}
+    ]
+  },
+  options:{scales:{r:{min:0,max:5,ticks:{stepSize:1,font:{size:9},backdropColor:'transparent'},pointLabels:{font:{size:10,weight:'600'}},grid:{color:'rgba(0,0,0,.06)'}}},plugins:{legend:{position:'bottom',labels:{font:{size:10,weight:'600'},usePointStyle:true,pointStyle:'circle'}}},animation:{duration:600}}
+});
+
+// Growth Chart (lazy init)
+let growthInited=false;
+function initGrowth(){
+  if(growthInited)return;growthInited=true;
+  const ctx=document.getElementById('growthChart');
+  if(!ctx)return;
+  new Chart(ctx.getContext('2d'),{
+    type:'line',
+    data:{
+      labels:['1月','2月','3月','4月'],
+      datasets:[
+        {label:'语言',data:[3.5,3.7,3.9,4.2],borderColor:'#6366F1',borderWidth:2,tension:.4,pointRadius:3},
+        {label:'人际',data:[3.2,3.4,3.7,4.0],borderColor:'#8B5CF6',borderWidth:2,tension:.4,pointRadius:3},
+        {label:'空间',data:[3.3,3.4,3.6,3.8],borderColor:'#06B6D4',borderWidth:2,tension:.4,pointRadius:3}
+      ]
+    },
+    options:{scales:{x:{grid:{display:false}},y:{min:2,max:5,grid:{color:'rgba(0,0,0,.04)'}}},plugins:{legend:{position:'bottom',labels:{font:{size:10,weight:'600'},usePointStyle:true,pointStyle:'circle'}}}}
+  });
+}
+
+// Tab switching
+function switchTab(tab){
+  document.querySelectorAll('.b-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  event.target.closest('.b-tab').classList.add('active');
+  document.getElementById('page-'+tab).classList.add('active');
+  if(tab==='growth')setTimeout(initGrowth,100);
+}
+
+// Notification
+function showNotif(msg){
+  const n=document.getElementById('notif');
+  n.textContent=msg;n.style.transform='translateX(-50%) translateY(0)';
+  setTimeout(()=>{n.style.transform='translateX(-50%) translateY(-80px)'},3000);
+}
+
+// Simulate emotion update
+setInterval(()=>{
+  const emojis=['😊','😊','😊','☺️','😊','😊','😊','☺️'];
+  const labels=['今日开心','今日开心','今日开心','今日平静','今日开心','今日开心','今日开心','今日平静'];
+  const i=Math.floor(Math.random()*emojis.length);
+  document.getElementById('todayEmoji').textContent=emojis[i];
+  document.getElementById('todayLabel').textContent=labels[i];
+},30000);
+</script>
+</body>
+</html>
