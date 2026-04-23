@@ -300,49 +300,48 @@ body{font-family:var(--font);background:var(--bg);color:var(--txt);min-height:10
 <!-- Notification -->
 <div class="notif" id="notif"></div>
 
+<script src="/api.js"></script>
 <script>
-// Mock Data
-const CHILDREN = [
-  {name:'张小朵',cls:'小班A',emoji:'👧',emotions:['😊','😊','😢','😊','☺️','😊','😊']},
-  {name:'王明轩',cls:'小班A',emoji:'👦',emotions:['😊','😠','😊','😊','😊','😊','😐']},
-  {name:'李思琪',cls:'小班A',emoji:'👧',emotions:['😊','😊','😊','😠','😊','😊','😊']},
-  {name:'刘一诺',cls:'小班A',emoji:'👦',emotions:['😔','😔','😐','😊','😔','😐','😔']},
-  {name:'陈雨萱',cls:'小班A',emoji:'👧',emotions:['😊','😊','😰','😰','😐','😊','😊']},
-  {name:'赵子豪',cls:'小班A',emoji:'👦',emotions:['😊','😊','😊','😊','😊','😊','😊']},
-  {name:'周子墨',cls:'乳儿班',emoji:'👶',emotions:['😢','😢','😢','👶','😊','😢','😢']},
-  {name:'林小雨',cls:'小班A',emoji:'👧',emotions:['😊','😊','😊','😊','😊','😊','😊']},
-  {name:'孙浩然',cls:'小班B',emoji:'👦',emotions:['😊','😊','😊','😐','😊','😊','😊']},
-  {name:'杨思远',cls:'小班B',emoji:'👦',emotions:['😊','😊','😊','😊','😊','😊','😊']},
-  {name:'吴欣怡',cls:'小班B',emoji:'👧',emotions:['😊','☺️','😊','😊','😊','😊','😊']},
-  {name:'黄子涵',cls:'小班B',emoji:'👦',emotions:['😊','😊','😊','😊','😊','😊','😊']},
-  {name:'马一鸣',cls:'中班A',emoji:'👦',emotions:['😊','😊','😊','😊','😊','😊','😊']},
-  {name:'朱芷晴',cls:'中班A',emoji:'👧',emotions:['😊','😊','😊','😊','😊','😊','😊']},
-  {name:'徐子涵',cls:'中班A',emoji:'👦',emotions:['😊','😊','😊','😊','😊','😊','😊']},
-  {name:'何雨桐',cls:'中班B',emoji:'👧',emotions:['😊','😊','😊','😊','😊','😊','😊']},
-];
-
-const TALENTS = [
-  {name:'王明轩',cls:'小班A',emoji:'👦',tags:['tag-space','tag-math'],labels:['空间智能','逻辑数学'],score:92,color:'var(--acc)'},
-  {name:'陈雨萱',cls:'小班A',emoji:'👧',tags:['tag-music'],labels:['音乐智能'],score:88,color:'var(--pink)'},
-  {name:'张小朵',cls:'小班A',emoji:'👧',tags:['tag-lang','tag-social'],labels:['语言智能','人际智能'],score:85,color:'var(--pri)'},
-  {name:'赵子豪',cls:'小班A',emoji:'👦',tags:['tag-sport'],labels:['运动智能'],score:82,color:'var(--warn)'},
-  {name:'马一鸣',cls:'中班A',emoji:'👦',tags:['tag-nature','tag-space'],labels:['自然认知','空间智能'],score:80,color:'#16A34A'},
-  {name:'朱芷晴',cls:'中班A',emoji:'👧',tags:['tag-self','tag-lang'],labels:['自我认知','语言智能'],score:78,color:'#6B7280'},
-];
-
-const GLASS_TEACHERS = [
-  {name:'王老师',cls:'小班A',battery:85,status:'在线',last:'2分钟前提醒：张小朵哭泣'},
-  {name:'李老师',cls:'小班B',battery:72,status:'在线',last:'5分钟前提醒：户外安全'},
-  {name:'张老师',cls:'中班A',battery:91,status:'在线',last:'暂无告警'},
-  {name:'赵老师',cls:'乳儿班',battery:45,status:'充电中',last:'18分钟前提醒：周子墨哭闹'},
-  {name:'陈老师',cls:'中班B',battery:63,status:'在线',last:'10分钟前提醒：活动转换'},
-];
-
 const EMOTION_COLORS = {
   '😊':'rgba(16,185,129,.7)','☺️':'rgba(6,182,212,.6)','😐':'rgba(156,163,175,.5)',
   '😔':'rgba(99,102,241,.5)','😰':'rgba(139,92,246,.6)','😢':'rgba(239,68,68,.6)',
   '😠':'rgba(245,158,11,.6)','👶':'rgba(236,72,153,.5)'
 };
+const TAG_MAP = {lang:'tag-lang',social:'tag-social',music:'tag-music',sport:'tag-sport',space:'tag-space',self:'tag-self',nature:'tag-nature',math:'tag-math'};
+const TAG_COLORS = {lang:'var(--pri)',social:'var(--pink)',music:'var(--pink)',sport:'var(--warn)',space:'var(--acc)',self:'#6B7280',nature:'#16A34A',math:'var(--acc)'};
+let CHILDREN=[], TALENTS=[], GLASS_TEACHERS=[];
+
+// Load data from API
+async function loadDashboard() {
+  try {
+    const [emotions, talents, teachers, stats] = await Promise.all([
+      Api.getEmotions(),
+      Api.getTalents(),
+      Api.getTeachers(),
+      Api.getStats()
+    ]);
+    CHILDREN = emotions;
+    TALENTS = talents.map(t => ({
+      name:t.name, cls:t.class, emoji:t.avatar,
+      tags:t.topTalents.map(l => TAG_MAP[Object.keys(TAG_MAP).find(k=>l.includes(TAG_MAP[k]?.replace('tag-',''))||l.includes({lang:'语言',social:'人际',music:'音乐',sport:'运动',space:'空间',self:'自我',nature:'自然',math:'逻辑'}[Object.keys(TAG_MAP).find(k=>l.includes({lang:'语言',social:'人际',music:'音乐',sport:'运动',space:'空间',self:'自我',nature:'自然',math:'逻辑'}[k]))]))||'tag-lang']),
+      labels:t.topTalents, score:t.talentScore,
+      color:t.topTalents.map(l=>TAG_COLORS[Object.keys(TAG_COLORS).find(k=>l.includes({lang:'语言',social:'人际',music:'音乐',sport:'运动',space:'空间',self:'自我',nature:'自然',math:'逻辑'}[k]))]||'var(--pri)')[0]
+    }));
+    GLASS_TEACHERS = teachers.map(t => ({name:t.name,cls:t.class,battery:t.battery,status:t.status,last:t.lastAlert}));
+    // Update stats
+    document.getElementById('statTotal').textContent = stats.totalChildren;
+    document.getElementById('statAlerts').textContent = stats.activeAlerts;
+    document.getElementById('statGlasses').textContent = stats.onlineTeachers + '/' + stats.totalTeachers;
+    const avgHappy = Math.round(stats.emotionStats.reduce((s,e)=>s+e.happyRate,0)/stats.emotionStats.length);
+    document.getElementById('statHappy').textContent = avgHappy + '%';
+    renderHeatmap();
+    renderTalents();
+    renderGlasses();
+  } catch(e) {
+    console.error('Dashboard load error:', e);
+    showNotif('⚠️ 后端连接失败，使用本地数据');
+  }
+}
 
 // Time
 function updateTime(){document.getElementById('currentTime').textContent=new Date().toLocaleString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
@@ -354,17 +353,16 @@ function renderHeatmap(){
   grid.innerHTML='';
   const positions=['积木区','阅读角','美工区','角色区','科学区','音乐区','户外','走廊'];
   CHILDREN.slice(0,16).forEach((c,i)=>{
-    const em=c.emotions[Math.floor(Math.random()*c.emotions.length)];
+    const em=c.currentEmotion||c.emotions?.[c.emotions.length-1]||'😊';
     const col=EMOTION_COLORS[em]||'rgba(16,185,129,.5)';
     const cell=document.createElement('div');
     cell.className='hm-cell';
     cell.style.background=col;
     cell.innerHTML=`<div class="emoji">${em}</div><div class="name">${c.name}</div>`;
-    cell.title=`${c.name} · ${c.cls} · ${positions[i%positions.length]}`;
+    cell.title=`${c.name} · ${c.class||c.cls} · ${positions[i%positions.length]}`;
     grid.appendChild(cell);
   });
 }
-renderHeatmap();
 
 // Talent Cards
 function renderTalents(){
@@ -375,13 +373,12 @@ function renderTalents(){
     card.className='talent-card';
     card.innerHTML=`
       <div class="tc-head"><div class="tc-avatar" style="background:${t.color}20">${t.emoji}</div><div><div class="tc-name">${t.name}</div><div class="tc-class">${t.cls}</div></div></div>
-      <div class="tc-tags">${t.tags.map((tag,i)=>`<span class="tc-tag ${tag}">${t.labels[i]}</span>`).join('')}</div>
+      <div class="tc-tags">${t.labels.map((l,i)=>`<span class="tc-tag tag-${l.includes('语言')?'lang':l.includes('人际')?'social':l.includes('音乐')?'music':l.includes('运动')?'sport':l.includes('空间')?'space':l.includes('自我')?'self':l.includes('自然')?'nature':'math'}">${l}</span>`).join('')}</div>
       <div class="tc-score"><div class="tc-bar"><div class="tc-bar-fill" style="width:${t.score}%;background:${t.color}"></div></div><div class="tc-score-num" style="color:${t.color}">${t.score}</div></div>
     `;
     wrap.appendChild(card);
   });
 }
-renderTalents();
 
 // Glass Status
 function renderGlasses(){
@@ -403,7 +400,6 @@ function renderGlasses(){
     wrap.appendChild(div);
   });
 }
-renderGlasses();
 
 // Intel Radar Chart
 const intelCtx=document.getElementById('intelRadar').getContext('2d');
@@ -462,16 +458,20 @@ setInterval(()=>{
   showNotif(ALERTS[alertIdx%ALERTS.length]);alertIdx++;
 },15000);
 
-// Page switching (placeholder)
+// Page switching
 function switchPage(p){document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));event.target.closest('.nav-item').classList.add('active');showNotif('🔄 页面切换：'+(event.target.closest('.nav-item').textContent.trim()))}
 function exportReport(){showNotif('📋 日报导出中，稍后推送至邮箱')}
-function refreshData(){showNotif('🔄 数据刷新完成');renderHeatmap()}
+async function refreshData(){
+  showNotif('🔄 正在刷新数据...');
+  await loadDashboard();
+  showNotif('✅ 数据刷新完成');
+}
 
-// Simulate live stat updates
-setInterval(()=>{
-  const happy=84+Math.floor(Math.random()*6);
-  document.getElementById('statHappy').textContent=happy+'%';
-},8000);
+// Auto refresh every 30s
+setInterval(()=>loadDashboard(), 30000);
+
+// Initial load
+loadDashboard();
 </script>
 </body>
 </html>

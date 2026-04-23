@@ -246,17 +246,32 @@ body{font-family:var(--font);background:var(--bg);color:var(--txt);min-height:10
 <!-- Notification -->
 <div class="notif" id="notif"></div>
 
+<script src="/api.js"></script>
 <script>
-const CHILDREN_DATA=[
-  {name:'张小朵',emoji:'👧',emotion:'😢',eLabel:'哭泣',eTag:'tag-cry',attention:25,talent:null,activity:'角落独处',intel:{lang:4.2,social:3.8,music:3.5,sport:3.0,space:3.2,self:3.6}},
-  {name:'王明轩',emoji:'👦',emotion:'😊',eLabel:'开心',eTag:'tag-happy',attention:82,talent:'空间智能',activity:'建构区',intel:{lang:3.5,social:3.2,music:2.8,sport:3.8,space:4.5,self:3.0}},
-  {name:'李思琪',emoji:'👧',emotion:'😠',eLabel:'生气',eTag:'tag-angry',attention:45,talent:null,activity:'户外活动',intel:{lang:3.8,social:4.0,music:3.2,sport:3.5,space:3.0,self:3.8}},
-  {name:'刘一诺',emoji:'👦',emotion:'😔',eLabel:'低落',eTag:'tag-sad',attention:60,talent:null,activity:'阅读角',intel:{lang:4.0,social:2.8,music:3.0,sport:2.5,space:3.5,self:4.2}},
-  {name:'陈雨萱',emoji:'👧',emotion:'😊',eLabel:'开心',eTag:'tag-happy',attention:78,talent:'音乐智能',activity:'音乐区',intel:{lang:3.5,social:3.6,music:4.8,sport:3.0,space:3.2,self:3.5}},
-  {name:'赵子豪',emoji:'👦',emotion:'😊',eLabel:'开心',eTag:'tag-happy',attention:70,talent:'运动智能',activity:'户外跑跳',intel:{lang:3.0,social:3.5,music:2.5,sport:4.8,space:3.8,self:3.2}},
-  {name:'林小雨',emoji:'👧',emotion:'☺️',eLabel:'平静',eTag:'tag-calm',attention:88,talent:null,activity:'美工区',intel:{lang:3.8,social:3.5,music:3.2,sport:3.0,space:3.8,self:3.5}},
-  {name:'孙浩然',emoji:'👦',emotion:'😊',eLabel:'开心',eTag:'tag-happy',attention:65,talent:null,activity:'科学区',intel:{lang:3.2,social:3.0,music:2.8,sport:3.5,space:3.5,self:3.0}},
-];
+let CHILDREN_DATA=[];
+const ACTIVITIES=['积木区','阅读角','美工区','角色区','科学区','音乐区','户外活动','建构区'];
+const EMOTION_MAP={'😊':{label:'开心',tag:'tag-happy'},'☺️':{label:'平静',tag:'tag-calm'},'😐':{label:'平静',tag:'tag-calm'},'😔':{label:'低落',tag:'tag-sad'},'😰':{label:'焦虑',tag:'tag-sad'},'😢':{label:'哭泣',tag:'tag-cry'},'😠':{label:'生气',tag:'tag-angry'},'👶':{label:'婴儿',tag:'tag-calm'}};
+
+async function loadObserveData(){
+  try{
+    const emotions = await Api.getEmotions();
+    const talents = await Api.getTalents();
+    CHILDREN_DATA = emotions.map(e => {
+      const t = talents.find(tl => tl.childId === e.id);
+      const em = EMOTION_MAP[e.currentEmotion]||{label:'平静',tag:'tag-calm'};
+      return {
+        id:e.id, name:e.name, emoji:e.avatar, emotion:e.currentEmotion,
+        eLabel:em.label, eTag:em.tag, attention:e.attention||50,
+        talent:t?t.topTalents[0]:null, activity:ACTIVITIES[e.id%ACTIVITIES.length],
+        intel:t?t.allScores.reduce((o,s)=>{o[s.key]=s.value;return o},{}):{lang:3,social:3,music:3,sport:3,space:3,self:3}
+      };
+    });
+    renderChildList();
+  }catch(e){
+    console.error('Observe load error:',e);
+    showNotif('⚠️ 后端连接失败');
+  }
+}
 
 // Render child list
 function renderChildList(){
@@ -289,7 +304,7 @@ function renderChildList(){
     list.appendChild(card);
   });
 }
-renderChildList();
+loadObserveData();
 
 // Show observe detail
 let observeChart=null;
@@ -334,29 +349,33 @@ function showObserve(idx){
   },100);
 }
 
-// Simulate artwork upload
-function simulateUpload(){
+// Simulate artwork upload (now calls real API)
+async function simulateUpload(){
   showNotif('📷 正在分析作品...');
-  setTimeout(()=>{
+  try{
+    const firstChild = CHILDREN_DATA[0];
+    const result = await Api.analyzeArtwork({childId:firstChild.id, description:'幼儿绘画作品'});
     const wrap=document.getElementById('artResult');
     wrap.innerHTML=`
       <div class="art-result">
         <div class="ar-title">🎨 AI作品分析结果</div>
-        <div style="text-align:center;margin-bottom:12px"><span style="font-size:48px">🏠</span><div style="font-size:12px;color:var(--lt);margin-top:4px">模拟作品：我的家</div></div>
+        <div style="text-align:center;margin-bottom:12px"><span style="font-size:48px">🖼️</span><div style="font-size:12px;color:var(--lt);margin-top:4px">${firstChild.name}的作品</div></div>
         <div class="ar-grid">
-          <div class="art-item"><div class="ai-label">情绪倾向</div><div class="ai-val" style="color:var(--suc)">😊 积极愉悦</div></div>
-          <div class="art-item"><div class="ai-label">色彩感知</div><div class="ai-val" style="color:var(--pri)">🎨 暖色主导</div></div>
-          <div class="art-item"><div class="ai-label">构图水平</div><div class="ai-val" style="color:var(--acc)">📐 对称完整</div></div>
-          <div class="art-item"><div class="ai-label">精细动作</div><div class="ai-val" style="color:var(--warn)">✏️ 发展良好</div></div>
-          <div class="art-item"><div class="ai-label">内容主题</div><div class="ai-val" style="color:var(--pink)">👨‍👩‍👧 家庭关系</div></div>
-          <div class="art-item"><div class="ai-label">天赋线索</div><div class="ai-val" style="color:var(--suc)">⭐ 人际智能</div></div>
+          <div class="art-item"><div class="ai-label">情绪倾向</div><div class="ai-val" style="color:var(--suc)">${result.emotion}</div></div>
+          <div class="art-item"><div class="ai-label">色彩感知</div><div class="ai-val" style="color:var(--pri)">${result.colorSense}</div></div>
+          <div class="art-item"><div class="ai-label">构图水平</div><div class="ai-val" style="color:var(--acc)">${result.composition}</div></div>
+          <div class="art-item"><div class="ai-label">精细动作</div><div class="ai-val" style="color:var(--warn)">${result.motorSkill}</div></div>
+          <div class="art-item"><div class="ai-label">内容主题</div><div class="ai-val" style="color:var(--pink)">${result.theme}</div></div>
+          <div class="art-item"><div class="ai-label">天赋线索</div><div class="ai-val" style="color:var(--suc)">${result.talentHint}</div></div>
         </div>
         <div style="margin-top:12px;padding:10px;background:rgba(99,102,241,.04);border-radius:10px;font-size:12px;color:var(--txt2);line-height:1.6">
-          <strong style="color:var(--pri)">AI建议：</strong>该幼儿作品中人物关系清晰，色彩选择温暖，反映出良好的安全感和社交意识。建议增加角色扮演类活动，进一步发展人际智能。
+          <strong style="color:var(--pri)">AI建议：</strong>${result.suggestion}
         </div>
       </div>
     `;
-  },2000);
+  }catch(e){
+    showNotif('❌ 作品分析失败，请重试');
+  }
 }
 
 // Tab switching
@@ -380,8 +399,13 @@ function toggleVoice(){
 }
 
 // Dismiss alert
-function dismissAlert(){
-  document.getElementById('aiAlert').style.display='none';
+async function dismissAlert(){
+  const alertEl = document.getElementById('aiAlert');
+  alertEl.style.display='none';
+  try{
+    const alerts = await Api.getAlerts({status:'active'});
+    if(alerts.length>0) await Api.dismissAlert(alerts[0].id);
+  }catch(e){}
   showNotif('✅ 告警已标记处理');
 }
 
@@ -397,16 +421,8 @@ const LIVE_ALERTS=['👓 眼镜提醒：王明轩注意力下降','🤖 AI发现
 let alertI=0;
 setInterval(()=>{showNotif(LIVE_ALERTS[alertI%LIVE_ALERTS.length]);alertI++},20000);
 
-// Simulate emotion changes
-setInterval(()=>{
-  CHILDREN_DATA.forEach(c=>{
-    const r=Math.random();
-    if(r<.1&&c.emotion==='😊'){c.emotion='😐';c.eLabel='平静';c.eTag='tag-calm'}
-    else if(r>.95&&c.emotion==='😊'){c.emotion='😊';c.eLabel='开心';c.eTag='tag-happy'}
-    c.attention=Math.min(100,Math.max(15,c.attention+Math.floor(Math.random()*11)-5));
-  });
-  renderChildList();
-},12000);
+// Auto refresh emotions every 15s
+setInterval(()=>loadObserveData(),15000);
 </script>
 </body>
 </html>

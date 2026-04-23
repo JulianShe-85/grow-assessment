@@ -528,6 +528,7 @@ canvas{max-width:100%}
 
 <div class="notif" id="notif">✅ 操作成功</div>
 
+<script src="/api.js"></script>
 <script>
 // ============================================================
 // DATA
@@ -786,6 +787,9 @@ function saveObs(){
   item.className = 'tli';
   item.innerHTML = `<div class="tl-dot gr"></div><div class="tl-time">${time} · ${child} · ${type}</div><div class="tl-body">${stars}<br>${desc}</div>`;
   tl.insertBefore(item, tl.firstChild);
+  // Save to API
+  const c = CHILDREN.find(x=>x.name===child);
+  if(c) Api.addObservation({childId:c.id,childName:child,childClass:c.class,type,description:desc,ratings:{...obsRatings}}).catch(()=>{});
   showNotif('观察记录已保存 ✓');
   clearObs();
 }

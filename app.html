@@ -522,6 +522,7 @@ input[type=range]{width:100%;accent-color:var(--pri);height:32px}
 
 <div class="toast" id="toast"></div>
 
+<script src="/api.js"></script>
 <script>
 // ===== DATA =====
 const COLORS=['#FF6B35','#45B7D1','#2ECC71','#9B5DE5','#FFD23F','#FF6B9B','#4ECDC4','#F39C12','#E74C3C','#3498DB'];
@@ -659,6 +660,8 @@ function saveObserve(){
   if(!desc){showToast('请填写观察描述');return;}
   const rec={id:Date.now(),type:'observe',child:child.name,time:'刚刚',desc,tags:['课堂观察'],scores:{...obsScores}};
   RECORDS.unshift(rec);
+  // Save to API
+  Api.addObservation({childId:+childId,childName:child.name,childClass:child.class,type:'observe',description:desc,scores:{...obsScores}}).catch(()=>{});
   document.getElementById('obs-desc').value='';
   document.getElementById('obs-suggest').value='';
   showToast('✅ 观察记录已保存');

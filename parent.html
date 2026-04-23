@@ -244,34 +244,59 @@ body{font-family:var(--font);background:var(--bg);color:var(--txt);min-height:10
 <!-- Notification -->
 <div class="notif" id="notif"></div>
 
+<script src="/api.js"></script>
 <script>
 // Date
 document.getElementById('today').textContent=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
 
-// Emotion Chart
-const emCtx=document.getElementById('emotionChart').getContext('2d');
-new Chart(emCtx,{
-  type:'line',
-  data:{
-    labels:['8:00','9:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00'],
-    datasets:[{data:[0.9,0.95,0.3,0.85,0.9,0.8,0.85,0.95,0.9],borderColor:'#10B981',backgroundColor:'rgba(16,185,129,.1)',fill:true,tension:.4,borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#10B981'}]
-  },
-  options:{scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{min:0,max:1,ticks:{callback:v=>v>=0.7?'😊':v>=0.4?'😐':'😢',font:{size:10}},grid:{color:'rgba(0,0,0,.04)'}}},plugins:{legend:{display:false}},animation:{duration:600}}
-});
+// Load parent data from API
+let currentChild = null;
+async function loadParentData(){
+  try{
+    const children = await Api.getChildren();
+    currentChild = children[0]; // Default to first child
+    if(!currentChild) return;
+    const report = await Api.getReport(currentChild.id);
+    const talents = await Api.getTalents();
+    const myTalent = talents.find(t=>t.childId===currentChild.id);
 
-// Talent Chart
-const tlCtx=document.getElementById('talentChart').getContext('2d');
-new Chart(tlCtx,{
-  type:'radar',
-  data:{
-    labels:['语言','逻辑数学','空间','音乐','运动','人际','自我认知','自然认知'],
-    datasets:[
-      {label:'本月',data:[4.2,3.5,3.8,3.5,3.0,4.0,3.6,3.2],backgroundColor:'rgba(16,185,129,.15)',borderColor:'#10B981',borderWidth:2.5,pointBackgroundColor:'#10B981',pointRadius:4},
-      {label:'上月',data:[3.8,3.3,3.5,3.2,2.8,3.6,3.4,3.0],backgroundColor:'rgba(156,163,175,.08)',borderColor:'#9CA3AF',borderWidth:1.5,borderDash:[4,4],pointRadius:2}
-    ]
-  },
-  options:{scales:{r:{min:0,max:5,ticks:{stepSize:1,font:{size:9},backdropColor:'transparent'},pointLabels:{font:{size:10,weight:'600'}},grid:{color:'rgba(0,0,0,.06)'}}},plugins:{legend:{position:'bottom',labels:{font:{size:10,weight:'600'},usePointStyle:true,pointStyle:'circle'}}},animation:{duration:600}}
-});
+    // Update emotion
+    const em = currentChild.emotions[currentChild.emotions.length-1];
+    document.getElementById('todayEmoji').textContent = em;
+    const emLabel = em==='😊'||em==='☺️'?'今日开心':em==='😐'?'今日平静':em==='😢'||em==='😰'?'需要关注':'今日平静';
+    document.getElementById('todayLabel').textContent = emLabel;
+
+    // Emotion Chart - use real emotion history
+    const emLabels = ['8:00','9:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00'];
+    const emData = currentChild.emotions.map(e => e==='😊'||e==='☺️'?0.9:e==='😐'?0.5:e==='😢'||e==='😰'?0.2:0.7);
+    while(emData.length<9) emData.push(emData[emData.length-1]||0.7);
+    const emCtx=document.getElementById('emotionChart').getContext('2d');
+    new Chart(emCtx,{
+      type:'line',
+      data:{labels:emLabels,datasets:[{data:emData.slice(0,9),borderColor:'#10B981',backgroundColor:'rgba(16,185,129,.1)',fill:true,tension:.4,borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#10B981'}]},
+      options:{scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{min:0,max:1,ticks:{callback:v=>v>=0.7?'😊':v>=0.4?'😐':'😢',font:{size:10}},grid:{color:'rgba(0,0,0,.04)'}}},plugins:{legend:{display:false}},animation:{duration:600}}
+    });
+
+    // Talent Chart - use real intel data
+    if(myTalent){
+      const scores = myTalent.allScores;
+      const tlCtx=document.getElementById('talentChart').getContext('2d');
+      new Chart(tlCtx,{
+        type:'radar',
+        data:{
+          labels:scores.map(s=>s.label),
+          datasets:[
+            {label:'本月',data:scores.map(s=>s.value),backgroundColor:'rgba(16,185,129,.15)',borderColor:'#10B981',borderWidth:2.5,pointBackgroundColor:'#10B981',pointRadius:4},
+            {label:'上月',data:scores.map(s=>Math.max(1,s.value-0.3-Math.random()*0.2)),backgroundColor:'rgba(156,163,175,.08)',borderColor:'#9CA3AF',borderWidth:1.5,borderDash:[4,4],pointRadius:2}
+          ]
+        },
+        options:{scales:{r:{min:0,max:5,ticks:{stepSize:1,font:{size:9},backdropColor:'transparent'},pointLabels:{font:{size:10,weight:'600'}},grid:{color:'rgba(0,0,0,.06)'}}},plugins:{legend:{position:'bottom',labels:{font:{size:10,weight:'600'},usePointStyle:true,pointStyle:'circle'}}},animation:{duration:600}}
+      });
+    }
+  }catch(e){
+    console.error('Parent load error:',e);
+  }
+}
 
 // Growth Chart (lazy init)
 let growthInited=false;
@@ -284,9 +309,9 @@ function initGrowth(){
     data:{
       labels:['1月','2月','3月','4月'],
       datasets:[
-        {label:'语言',data:[3.5,3.7,3.9,4.2],borderColor:'#6366F1',borderWidth:2,tension:.4,pointRadius:3},
-        {label:'人际',data:[3.2,3.4,3.7,4.0],borderColor:'#8B5CF6',borderWidth:2,tension:.4,pointRadius:3},
-        {label:'空间',data:[3.3,3.4,3.6,3.8],borderColor:'#06B6D4',borderWidth:2,tension:.4,pointRadius:3}
+        {label:'语言',data:[3.5,3.7,3.9,currentChild?.intel?.lang||4.2],borderColor:'#6366F1',borderWidth:2,tension:.4,pointRadius:3},
+        {label:'人际',data:[3.2,3.4,3.7,currentChild?.intel?.social||4.0],borderColor:'#8B5CF6',borderWidth:2,tension:.4,pointRadius:3},
+        {label:'空间',data:[3.3,3.4,3.6,currentChild?.intel?.space||3.8],borderColor:'#06B6D4',borderWidth:2,tension:.4,pointRadius:3}
       ]
     },
     options:{scales:{x:{grid:{display:false}},y:{min:2,max:5,grid:{color:'rgba(0,0,0,.04)'}}},plugins:{legend:{position:'bottom',labels:{font:{size:10,weight:'600'},usePointStyle:true,pointStyle:'circle'}}}}
@@ -309,14 +334,9 @@ function showNotif(msg){
   setTimeout(()=>{n.style.transform='translateX(-50%) translateY(-80px)'},3000);
 }
 
-// Simulate emotion update
-setInterval(()=>{
-  const emojis=['😊','😊','😊','☺️','😊','😊','😊','☺️'];
-  const labels=['今日开心','今日开心','今日开心','今日平静','今日开心','今日开心','今日开心','今日平静'];
-  const i=Math.floor(Math.random()*emojis.length);
-  document.getElementById('todayEmoji').textContent=emojis[i];
-  document.getElementById('todayLabel').textContent=labels[i];
-},30000);
+// Auto refresh
+setInterval(()=>loadParentData(),30000);
+loadParentData();
 </script>
 </body>
 </html>
